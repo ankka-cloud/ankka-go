@@ -58,14 +58,13 @@ type ClientClient interface {
 	Cancel(ctx context.Context, in *CancelRequest, opts ...grpc.CallOption) (*Empty, error)
 	// The service's secret store (protocol 1.6): named text values the runtime keeps in the
 	// service's own database, encrypted with a key only the runtime holds. A refusal or a fault is
-	// an Error in the reply, never a gRPC status, so that a module's import can carry it the same way.
+	// an Error in the reply, never a gRPC status.
 	GetSecret(ctx context.Context, in *GetSecretRequest, opts ...grpc.CallOption) (*GetSecretReply, error)
 	PutSecret(ctx context.Context, in *PutSecretRequest, opts ...grpc.CallOption) (*PutSecretReply, error)
 	DeleteSecret(ctx context.Context, in *DeleteSecretRequest, opts ...grpc.CallOption) (*DeleteSecretReply, error)
 	// A call to another service, made by the runtime as this service (protocol 1.8). The runtime
 	// resolves the service, presents this service's certificate and checks the other's; the process
-	// never holds a key. A refusal or a fault is in the reply, never a gRPC status, so that a
-	// module's import can carry it the same way.
+	// never holds a key. A refusal or a fault is in the reply, never a gRPC status.
 	Request(ctx context.Context, in *ServiceRequest, opts ...grpc.CallOption) (*ServiceReply, error)
 	// A decision on an approval request (protocol 1.11): an agent's, answered as the handler that
 	// waited would have been — the answer, or requests still or newly awaiting — or an autonomous
@@ -420,14 +419,13 @@ type ClientServer interface {
 	Cancel(context.Context, *CancelRequest) (*Empty, error)
 	// The service's secret store (protocol 1.6): named text values the runtime keeps in the
 	// service's own database, encrypted with a key only the runtime holds. A refusal or a fault is
-	// an Error in the reply, never a gRPC status, so that a module's import can carry it the same way.
+	// an Error in the reply, never a gRPC status.
 	GetSecret(context.Context, *GetSecretRequest) (*GetSecretReply, error)
 	PutSecret(context.Context, *PutSecretRequest) (*PutSecretReply, error)
 	DeleteSecret(context.Context, *DeleteSecretRequest) (*DeleteSecretReply, error)
 	// A call to another service, made by the runtime as this service (protocol 1.8). The runtime
 	// resolves the service, presents this service's certificate and checks the other's; the process
-	// never holds a key. A refusal or a fault is in the reply, never a gRPC status, so that a
-	// module's import can carry it the same way.
+	// never holds a key. A refusal or a fault is in the reply, never a gRPC status.
 	Request(context.Context, *ServiceRequest) (*ServiceReply, error)
 	// A decision on an approval request (protocol 1.11): an agent's, answered as the handler that
 	// waited would have been — the answer, or requests still or newly awaiting — or an autonomous

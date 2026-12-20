@@ -282,7 +282,7 @@ message Route {
   // The route's own callers, read only when its `acl` is CALLERS.
   repeated CallerMatcher allow_callers = 7;
   // Answered by opening a socket, via Http.HandleSocket (protocol 1.9). Always GET, never with a
-  // body, never streaming; refused under an earlier minor and by a module.
+  // body, never streaming; refused under an earlier minor.
   bool   socket = 8;
 }
 

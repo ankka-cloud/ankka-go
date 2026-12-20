@@ -2331,7 +2331,7 @@ type Route struct {
 	// The route's own callers, read only when its `acl` is CALLERS.
 	AllowCallers []*CallerMatcher `protobuf:"bytes,7,rep,name=allow_callers,json=allowCallers,proto3" json:"allow_callers,omitempty"`
 	// Answered by opening a socket, via Http.HandleSocket (protocol 1.9). Always GET, never with a
-	// body, never streaming; refused under an earlier minor and by a module.
+	// body, never streaming; refused under an earlier minor.
 	Socket        bool `protobuf:"varint,8,opt,name=socket,proto3" json:"socket,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
