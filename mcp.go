@@ -555,10 +555,7 @@ func (e *McpEndpoint) invoke(ctx context.Context, req *pb.McpToolRequest) (*pb.M
 	if !ok {
 		return nil, fmt.Errorf("no tool %q on %s", req.GetTool(), e.path)
 	}
-	call := &Request{Method: http.MethodPost, Path: e.path, Params: map[string]string{}, Headers: http.Header{}, Metadata: metadataFromPb(req.GetMetadata()), Caller: callerOf(req.GetCaller())}
-	if p := req.GetPrincipal(); p != nil {
-		call.Principal = &Principal{Subject: p.GetSubject(), Name: p.GetName(), Email: p.GetEmail(), EmailVerified: p.GetEmailVerified(), Roles: p.GetRoles(), Claims: p.GetClaims(), Issuer: p.GetIssuer()}
-	}
+	call := &Request{Method: http.MethodPost, Path: e.path, Params: map[string]string{}, Headers: http.Header{}, Metadata: metadataFromPb(req.GetMetadata()), Principal: principalFromPb(req.GetPrincipal()), Caller: callerOf(req.GetCaller())}
 	args := []byte(req.GetArgumentsJson())
 	if len(bytes.TrimSpace(args)) == 0 {
 		args = []byte("{}")

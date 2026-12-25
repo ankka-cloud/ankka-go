@@ -375,7 +375,10 @@ type Principal struct {
 	// Every other claim of the verified token, as text. Since 1.4.
 	Claims map[string]string `protobuf:"bytes,6,rep,name=claims,proto3" json:"claims,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The service's own name for the issuer that verified the token, from ANKKA_AUTH_ISSUERS. Since 1.4.
-	Issuer        *string `protobuf:"bytes,7,opt,name=issuer,proto3,oneof" json:"issuer,omitempty"`
+	Issuer *string `protobuf:"bytes,7,opt,name=issuer,proto3,oneof" json:"issuer,omitempty"`
+	// The service that sent the request for this person, under a leave of theirs. Absent: the person's
+	// own token, a machine or a client key. Since 1.25.
+	Acting        *Acting `protobuf:"bytes,8,opt,name=acting,proto3,oneof" json:"acting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -459,6 +462,90 @@ func (x *Principal) GetIssuer() string {
 	return ""
 }
 
+func (x *Principal) GetActing() *Acting {
+	if x != nil {
+		return x.Acting
+	}
+	return nil
+}
+
+// 1.25: a service acting for a person.
+type Acting struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Project       string                 `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
+	Service       string                 `protobuf:"bytes,2,opt,name=service,proto3" json:"service,omitempty"`
+	Leave         string                 `protobuf:"bytes,3,opt,name=leave,proto3" json:"leave,omitempty"`         // the leave's id
+	Reference     string                 `protobuf:"bytes,4,opt,name=reference,proto3" json:"reference,omitempty"` // the service's own word for what the leave is for
+	Allows        string                 `protobuf:"bytes,5,opt,name=allows,proto3" json:"allows,omitempty"`       // "read"
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Acting) Reset() {
+	*x = Acting{}
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Acting) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Acting) ProtoMessage() {}
+
+func (x *Acting) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Acting.ProtoReflect.Descriptor instead.
+func (*Acting) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Acting) GetProject() string {
+	if x != nil {
+		return x.Project
+	}
+	return ""
+}
+
+func (x *Acting) GetService() string {
+	if x != nil {
+		return x.Service
+	}
+	return ""
+}
+
+func (x *Acting) GetLeave() string {
+	if x != nil {
+		return x.Leave
+	}
+	return ""
+}
+
+func (x *Acting) GetReference() string {
+	if x != nil {
+		return x.Reference
+	}
+	return ""
+}
+
+func (x *Acting) GetAllows() string {
+	if x != nil {
+		return x.Allows
+	}
+	return ""
+}
+
 type HttpReply struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Message:
@@ -472,7 +559,7 @@ type HttpReply struct {
 
 func (x *HttpReply) Reset() {
 	*x = HttpReply{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[5]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -484,7 +571,7 @@ func (x *HttpReply) String() string {
 func (*HttpReply) ProtoMessage() {}
 
 func (x *HttpReply) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[5]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -497,7 +584,7 @@ func (x *HttpReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpReply.ProtoReflect.Descriptor instead.
 func (*HttpReply) Descriptor() ([]byte, []int) {
-	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{5}
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *HttpReply) GetMessage() isHttpReply_Message {
@@ -553,7 +640,7 @@ type HttpResponse struct {
 
 func (x *HttpResponse) Reset() {
 	*x = HttpResponse{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[6]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -565,7 +652,7 @@ func (x *HttpResponse) String() string {
 func (*HttpResponse) ProtoMessage() {}
 
 func (x *HttpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[6]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -578,7 +665,7 @@ func (x *HttpResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpResponse.ProtoReflect.Descriptor instead.
 func (*HttpResponse) Descriptor() ([]byte, []int) {
-	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{6}
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *HttpResponse) GetStatus() int32 {
@@ -624,7 +711,7 @@ type StreamFrame struct {
 
 func (x *StreamFrame) Reset() {
 	*x = StreamFrame{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[7]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -636,7 +723,7 @@ func (x *StreamFrame) String() string {
 func (*StreamFrame) ProtoMessage() {}
 
 func (x *StreamFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[7]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -649,7 +736,7 @@ func (x *StreamFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamFrame.ProtoReflect.Descriptor instead.
 func (*StreamFrame) Descriptor() ([]byte, []int) {
-	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{7}
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *StreamFrame) GetFrame() isStreamFrame_Frame {
@@ -735,7 +822,7 @@ type SseEvent struct {
 
 func (x *SseEvent) Reset() {
 	*x = SseEvent{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[8]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -747,7 +834,7 @@ func (x *SseEvent) String() string {
 func (*SseEvent) ProtoMessage() {}
 
 func (x *SseEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[8]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -760,7 +847,7 @@ func (x *SseEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SseEvent.ProtoReflect.Descriptor instead.
 func (*SseEvent) Descriptor() ([]byte, []int) {
-	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{8}
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SseEvent) GetName() string {
@@ -794,7 +881,7 @@ type SocketIn struct {
 
 func (x *SocketIn) Reset() {
 	*x = SocketIn{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[9]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -806,7 +893,7 @@ func (x *SocketIn) String() string {
 func (*SocketIn) ProtoMessage() {}
 
 func (x *SocketIn) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[9]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -819,7 +906,7 @@ func (x *SocketIn) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SocketIn.ProtoReflect.Descriptor instead.
 func (*SocketIn) Descriptor() ([]byte, []int) {
-	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{9}
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SocketIn) GetMessage() isSocketIn_Message {
@@ -895,7 +982,7 @@ type SocketOut struct {
 
 func (x *SocketOut) Reset() {
 	*x = SocketOut{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[10]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -907,7 +994,7 @@ func (x *SocketOut) String() string {
 func (*SocketOut) ProtoMessage() {}
 
 func (x *SocketOut) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[10]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -920,7 +1007,7 @@ func (x *SocketOut) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SocketOut.ProtoReflect.Descriptor instead.
 func (*SocketOut) Descriptor() ([]byte, []int) {
-	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{10}
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SocketOut) GetMessage() isSocketOut_Message {
@@ -992,7 +1079,7 @@ type SocketFrame struct {
 
 func (x *SocketFrame) Reset() {
 	*x = SocketFrame{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[11]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1004,7 +1091,7 @@ func (x *SocketFrame) String() string {
 func (*SocketFrame) ProtoMessage() {}
 
 func (x *SocketFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[11]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1017,7 +1104,7 @@ func (x *SocketFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SocketFrame.ProtoReflect.Descriptor instead.
 func (*SocketFrame) Descriptor() ([]byte, []int) {
-	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{11}
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SocketFrame) GetKind() isSocketFrame_Kind {
@@ -1057,7 +1144,7 @@ type SocketClosed struct {
 
 func (x *SocketClosed) Reset() {
 	*x = SocketClosed{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[12]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1069,7 +1156,7 @@ func (x *SocketClosed) String() string {
 func (*SocketClosed) ProtoMessage() {}
 
 func (x *SocketClosed) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[12]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1082,7 +1169,7 @@ func (x *SocketClosed) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SocketClosed.ProtoReflect.Descriptor instead.
 func (*SocketClosed) Descriptor() ([]byte, []int) {
-	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{12}
+	return file_ankka_protocol_v1_endpoint_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SocketClosed) GetReason() string {
@@ -1102,7 +1189,7 @@ type HttpRequest_Pair struct {
 
 func (x *HttpRequest_Pair) Reset() {
 	*x = HttpRequest_Pair{}
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[13]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1114,7 +1201,7 @@ func (x *HttpRequest_Pair) String() string {
 func (*HttpRequest_Pair) ProtoMessage() {}
 
 func (x *HttpRequest_Pair) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[13]
+	mi := &file_ankka_protocol_v1_endpoint_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1179,7 +1266,7 @@ const file_ankka_protocol_v1_endpoint_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"G\n" +
 	"\rMachineCaller\x12\"\n" +
 	"\forganization\x18\x01 \x01(\tR\forganization\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"\xce\x02\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\x91\x03\n" +
 	"\tPrincipal\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x19\n" +
@@ -1187,13 +1274,21 @@ const file_ankka_protocol_v1_endpoint_proto_rawDesc = "" +
 	"\x0eemail_verified\x18\x04 \x01(\bR\remailVerified\x12\x14\n" +
 	"\x05roles\x18\x05 \x03(\tR\x05roles\x12@\n" +
 	"\x06claims\x18\x06 \x03(\v2(.ankka.protocol.v1.Principal.ClaimsEntryR\x06claims\x12\x1b\n" +
-	"\x06issuer\x18\a \x01(\tH\x02R\x06issuer\x88\x01\x01\x1a9\n" +
+	"\x06issuer\x18\a \x01(\tH\x02R\x06issuer\x88\x01\x01\x126\n" +
+	"\x06acting\x18\b \x01(\v2\x19.ankka.protocol.v1.ActingH\x03R\x06acting\x88\x01\x01\x1a9\n" +
 	"\vClaimsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\a\n" +
 	"\x05_nameB\b\n" +
 	"\x06_emailB\t\n" +
-	"\a_issuer\"\x8d\x01\n" +
+	"\a_issuerB\t\n" +
+	"\a_acting\"\x88\x01\n" +
+	"\x06Acting\x12\x18\n" +
+	"\aproject\x18\x01 \x01(\tR\aproject\x12\x18\n" +
+	"\aservice\x18\x02 \x01(\tR\aservice\x12\x14\n" +
+	"\x05leave\x18\x03 \x01(\tR\x05leave\x12\x1c\n" +
+	"\treference\x18\x04 \x01(\tR\treference\x12\x16\n" +
+	"\x06allows\x18\x05 \x01(\tR\x06allows\"\x8d\x01\n" +
 	"\tHttpReply\x12=\n" +
 	"\bresponse\x18\x01 \x01(\v2\x1f.ankka.protocol.v1.HttpResponseH\x00R\bresponse\x126\n" +
 	"\afailure\x18\x02 \x01(\v2\x1a.ankka.protocol.v1.FailureH\x00R\afailureB\t\n" +
@@ -1245,62 +1340,64 @@ func file_ankka_protocol_v1_endpoint_proto_rawDescGZIP() []byte {
 	return file_ankka_protocol_v1_endpoint_proto_rawDescData
 }
 
-var file_ankka_protocol_v1_endpoint_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_ankka_protocol_v1_endpoint_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_ankka_protocol_v1_endpoint_proto_goTypes = []any{
 	(*HttpRequest)(nil),      // 0: ankka.protocol.v1.HttpRequest
 	(*Caller)(nil),           // 1: ankka.protocol.v1.Caller
 	(*ServiceCaller)(nil),    // 2: ankka.protocol.v1.ServiceCaller
 	(*MachineCaller)(nil),    // 3: ankka.protocol.v1.MachineCaller
 	(*Principal)(nil),        // 4: ankka.protocol.v1.Principal
-	(*HttpReply)(nil),        // 5: ankka.protocol.v1.HttpReply
-	(*HttpResponse)(nil),     // 6: ankka.protocol.v1.HttpResponse
-	(*StreamFrame)(nil),      // 7: ankka.protocol.v1.StreamFrame
-	(*SseEvent)(nil),         // 8: ankka.protocol.v1.SseEvent
-	(*SocketIn)(nil),         // 9: ankka.protocol.v1.SocketIn
-	(*SocketOut)(nil),        // 10: ankka.protocol.v1.SocketOut
-	(*SocketFrame)(nil),      // 11: ankka.protocol.v1.SocketFrame
-	(*SocketClosed)(nil),     // 12: ankka.protocol.v1.SocketClosed
-	(*HttpRequest_Pair)(nil), // 13: ankka.protocol.v1.HttpRequest.Pair
-	nil,                      // 14: ankka.protocol.v1.Principal.ClaimsEntry
-	(*Metadata)(nil),         // 15: ankka.protocol.v1.Metadata
-	(*Empty)(nil),            // 16: ankka.protocol.v1.Empty
-	(*Failure)(nil),          // 17: ankka.protocol.v1.Failure
-	(*Error)(nil),            // 18: ankka.protocol.v1.Error
+	(*Acting)(nil),           // 5: ankka.protocol.v1.Acting
+	(*HttpReply)(nil),        // 6: ankka.protocol.v1.HttpReply
+	(*HttpResponse)(nil),     // 7: ankka.protocol.v1.HttpResponse
+	(*StreamFrame)(nil),      // 8: ankka.protocol.v1.StreamFrame
+	(*SseEvent)(nil),         // 9: ankka.protocol.v1.SseEvent
+	(*SocketIn)(nil),         // 10: ankka.protocol.v1.SocketIn
+	(*SocketOut)(nil),        // 11: ankka.protocol.v1.SocketOut
+	(*SocketFrame)(nil),      // 12: ankka.protocol.v1.SocketFrame
+	(*SocketClosed)(nil),     // 13: ankka.protocol.v1.SocketClosed
+	(*HttpRequest_Pair)(nil), // 14: ankka.protocol.v1.HttpRequest.Pair
+	nil,                      // 15: ankka.protocol.v1.Principal.ClaimsEntry
+	(*Metadata)(nil),         // 16: ankka.protocol.v1.Metadata
+	(*Empty)(nil),            // 17: ankka.protocol.v1.Empty
+	(*Failure)(nil),          // 18: ankka.protocol.v1.Failure
+	(*Error)(nil),            // 19: ankka.protocol.v1.Error
 }
 var file_ankka_protocol_v1_endpoint_proto_depIdxs = []int32{
-	13, // 0: ankka.protocol.v1.HttpRequest.query:type_name -> ankka.protocol.v1.HttpRequest.Pair
-	13, // 1: ankka.protocol.v1.HttpRequest.headers:type_name -> ankka.protocol.v1.HttpRequest.Pair
+	14, // 0: ankka.protocol.v1.HttpRequest.query:type_name -> ankka.protocol.v1.HttpRequest.Pair
+	14, // 1: ankka.protocol.v1.HttpRequest.headers:type_name -> ankka.protocol.v1.HttpRequest.Pair
 	4,  // 2: ankka.protocol.v1.HttpRequest.principal:type_name -> ankka.protocol.v1.Principal
-	15, // 3: ankka.protocol.v1.HttpRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	16, // 3: ankka.protocol.v1.HttpRequest.metadata:type_name -> ankka.protocol.v1.Metadata
 	1,  // 4: ankka.protocol.v1.HttpRequest.caller:type_name -> ankka.protocol.v1.Caller
-	16, // 5: ankka.protocol.v1.Caller.gateway:type_name -> ankka.protocol.v1.Empty
+	17, // 5: ankka.protocol.v1.Caller.gateway:type_name -> ankka.protocol.v1.Empty
 	2,  // 6: ankka.protocol.v1.Caller.service:type_name -> ankka.protocol.v1.ServiceCaller
-	16, // 7: ankka.protocol.v1.Caller.local:type_name -> ankka.protocol.v1.Empty
+	17, // 7: ankka.protocol.v1.Caller.local:type_name -> ankka.protocol.v1.Empty
 	3,  // 8: ankka.protocol.v1.Caller.machine:type_name -> ankka.protocol.v1.MachineCaller
-	14, // 9: ankka.protocol.v1.Principal.claims:type_name -> ankka.protocol.v1.Principal.ClaimsEntry
-	6,  // 10: ankka.protocol.v1.HttpReply.response:type_name -> ankka.protocol.v1.HttpResponse
-	17, // 11: ankka.protocol.v1.HttpReply.failure:type_name -> ankka.protocol.v1.Failure
-	13, // 12: ankka.protocol.v1.HttpResponse.headers:type_name -> ankka.protocol.v1.HttpRequest.Pair
-	16, // 13: ankka.protocol.v1.StreamFrame.completed:type_name -> ankka.protocol.v1.Empty
-	18, // 14: ankka.protocol.v1.StreamFrame.failed:type_name -> ankka.protocol.v1.Error
-	8,  // 15: ankka.protocol.v1.StreamFrame.event:type_name -> ankka.protocol.v1.SseEvent
-	0,  // 16: ankka.protocol.v1.SocketIn.open:type_name -> ankka.protocol.v1.HttpRequest
-	11, // 17: ankka.protocol.v1.SocketIn.frame:type_name -> ankka.protocol.v1.SocketFrame
-	12, // 18: ankka.protocol.v1.SocketIn.closed:type_name -> ankka.protocol.v1.SocketClosed
-	11, // 19: ankka.protocol.v1.SocketOut.frame:type_name -> ankka.protocol.v1.SocketFrame
-	16, // 20: ankka.protocol.v1.SocketOut.completed:type_name -> ankka.protocol.v1.Empty
-	18, // 21: ankka.protocol.v1.SocketOut.failed:type_name -> ankka.protocol.v1.Error
-	0,  // 22: ankka.protocol.v1.Http.Handle:input_type -> ankka.protocol.v1.HttpRequest
-	0,  // 23: ankka.protocol.v1.Http.HandleStream:input_type -> ankka.protocol.v1.HttpRequest
-	9,  // 24: ankka.protocol.v1.Http.HandleSocket:input_type -> ankka.protocol.v1.SocketIn
-	5,  // 25: ankka.protocol.v1.Http.Handle:output_type -> ankka.protocol.v1.HttpReply
-	7,  // 26: ankka.protocol.v1.Http.HandleStream:output_type -> ankka.protocol.v1.StreamFrame
-	10, // 27: ankka.protocol.v1.Http.HandleSocket:output_type -> ankka.protocol.v1.SocketOut
-	25, // [25:28] is the sub-list for method output_type
-	22, // [22:25] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	15, // 9: ankka.protocol.v1.Principal.claims:type_name -> ankka.protocol.v1.Principal.ClaimsEntry
+	5,  // 10: ankka.protocol.v1.Principal.acting:type_name -> ankka.protocol.v1.Acting
+	7,  // 11: ankka.protocol.v1.HttpReply.response:type_name -> ankka.protocol.v1.HttpResponse
+	18, // 12: ankka.protocol.v1.HttpReply.failure:type_name -> ankka.protocol.v1.Failure
+	14, // 13: ankka.protocol.v1.HttpResponse.headers:type_name -> ankka.protocol.v1.HttpRequest.Pair
+	17, // 14: ankka.protocol.v1.StreamFrame.completed:type_name -> ankka.protocol.v1.Empty
+	19, // 15: ankka.protocol.v1.StreamFrame.failed:type_name -> ankka.protocol.v1.Error
+	9,  // 16: ankka.protocol.v1.StreamFrame.event:type_name -> ankka.protocol.v1.SseEvent
+	0,  // 17: ankka.protocol.v1.SocketIn.open:type_name -> ankka.protocol.v1.HttpRequest
+	12, // 18: ankka.protocol.v1.SocketIn.frame:type_name -> ankka.protocol.v1.SocketFrame
+	13, // 19: ankka.protocol.v1.SocketIn.closed:type_name -> ankka.protocol.v1.SocketClosed
+	12, // 20: ankka.protocol.v1.SocketOut.frame:type_name -> ankka.protocol.v1.SocketFrame
+	17, // 21: ankka.protocol.v1.SocketOut.completed:type_name -> ankka.protocol.v1.Empty
+	19, // 22: ankka.protocol.v1.SocketOut.failed:type_name -> ankka.protocol.v1.Error
+	0,  // 23: ankka.protocol.v1.Http.Handle:input_type -> ankka.protocol.v1.HttpRequest
+	0,  // 24: ankka.protocol.v1.Http.HandleStream:input_type -> ankka.protocol.v1.HttpRequest
+	10, // 25: ankka.protocol.v1.Http.HandleSocket:input_type -> ankka.protocol.v1.SocketIn
+	6,  // 26: ankka.protocol.v1.Http.Handle:output_type -> ankka.protocol.v1.HttpReply
+	8,  // 27: ankka.protocol.v1.Http.HandleStream:output_type -> ankka.protocol.v1.StreamFrame
+	11, // 28: ankka.protocol.v1.Http.HandleSocket:output_type -> ankka.protocol.v1.SocketOut
+	26, // [26:29] is the sub-list for method output_type
+	23, // [23:26] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_ankka_protocol_v1_endpoint_proto_init() }
@@ -1317,27 +1414,27 @@ func file_ankka_protocol_v1_endpoint_proto_init() {
 		(*Caller_Machine)(nil),
 	}
 	file_ankka_protocol_v1_endpoint_proto_msgTypes[4].OneofWrappers = []any{}
-	file_ankka_protocol_v1_endpoint_proto_msgTypes[5].OneofWrappers = []any{
+	file_ankka_protocol_v1_endpoint_proto_msgTypes[6].OneofWrappers = []any{
 		(*HttpReply_Response)(nil),
 		(*HttpReply_Failure)(nil),
 	}
-	file_ankka_protocol_v1_endpoint_proto_msgTypes[7].OneofWrappers = []any{
+	file_ankka_protocol_v1_endpoint_proto_msgTypes[8].OneofWrappers = []any{
 		(*StreamFrame_Text)(nil),
 		(*StreamFrame_Completed)(nil),
 		(*StreamFrame_Failed)(nil),
 		(*StreamFrame_Event)(nil),
 	}
-	file_ankka_protocol_v1_endpoint_proto_msgTypes[9].OneofWrappers = []any{
+	file_ankka_protocol_v1_endpoint_proto_msgTypes[10].OneofWrappers = []any{
 		(*SocketIn_Open)(nil),
 		(*SocketIn_Frame)(nil),
 		(*SocketIn_Closed)(nil),
 	}
-	file_ankka_protocol_v1_endpoint_proto_msgTypes[10].OneofWrappers = []any{
+	file_ankka_protocol_v1_endpoint_proto_msgTypes[11].OneofWrappers = []any{
 		(*SocketOut_Frame)(nil),
 		(*SocketOut_Completed)(nil),
 		(*SocketOut_Failed)(nil),
 	}
-	file_ankka_protocol_v1_endpoint_proto_msgTypes[11].OneofWrappers = []any{
+	file_ankka_protocol_v1_endpoint_proto_msgTypes[12].OneofWrappers = []any{
 		(*SocketFrame_Text)(nil),
 	}
 	type x struct{}
@@ -1346,7 +1443,7 @@ func file_ankka_protocol_v1_endpoint_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ankka_protocol_v1_endpoint_proto_rawDesc), len(file_ankka_protocol_v1_endpoint_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

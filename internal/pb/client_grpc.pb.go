@@ -45,6 +45,12 @@ const (
 	Client_AskErasure_FullMethodName        = "/ankka.protocol.v1.Client/AskErasure"
 	Client_Lifecycle_FullMethodName         = "/ankka.protocol.v1.Client/Lifecycle"
 	Client_Replication_FullMethodName       = "/ankka.protocol.v1.Client/Replication"
+	Client_AskLeave_FullMethodName          = "/ankka.protocol.v1.Client/AskLeave"
+	Client_LeaveOutcome_FullMethodName      = "/ankka.protocol.v1.Client/LeaveOutcome"
+	Client_LeaveToken_FullMethodName        = "/ankka.protocol.v1.Client/LeaveToken"
+	Client_EndLeave_FullMethodName          = "/ankka.protocol.v1.Client/EndLeave"
+	Client_LeaveReads_FullMethodName        = "/ankka.protocol.v1.Client/LeaveReads"
+	Client_ControlPlaneRead_FullMethodName  = "/ankka.protocol.v1.Client/ControlPlaneRead"
 )
 
 // ClientClient is the client API for Client service.
@@ -113,6 +119,17 @@ type ClientClient interface {
 	// UNIMPLEMENTED.
 	Lifecycle(ctx context.Context, in *LifecycleRequest, opts ...grpc.CallOption) (*LifecycleReply, error)
 	Replication(ctx context.Context, in *ReplicationRequest, opts ...grpc.CallOption) (*ReplicationReply, error)
+	// A service acts for a person (protocol 1.25, feature 073): it asks for a person's leave, learns
+	// what became of the request, takes a token under a leave given, ends it, reads how often it read,
+	// and reads the control plane under it. The runtime makes each call as this service, by its own
+	// certificate. A refusal is an Error in the reply, in the control plane's words, never a gRPC
+	// status; a runtime older than 1.25 answers UNIMPLEMENTED.
+	AskLeave(ctx context.Context, in *AskLeaveRequest, opts ...grpc.CallOption) (*AskLeaveReply, error)
+	LeaveOutcome(ctx context.Context, in *LeaveOutcomeRequest, opts ...grpc.CallOption) (*LeaveOutcomeReply, error)
+	LeaveToken(ctx context.Context, in *LeaveTokenRequest, opts ...grpc.CallOption) (*LeaveTokenReply, error)
+	EndLeave(ctx context.Context, in *EndLeaveRequest, opts ...grpc.CallOption) (*EndLeaveReply, error)
+	LeaveReads(ctx context.Context, in *LeaveReadsRequest, opts ...grpc.CallOption) (*LeaveReadsReply, error)
+	ControlPlaneRead(ctx context.Context, in *ControlPlaneReadRequest, opts ...grpc.CallOption) (*ControlPlaneReadReply, error)
 }
 
 type clientClient struct {
@@ -408,6 +425,66 @@ func (c *clientClient) Replication(ctx context.Context, in *ReplicationRequest, 
 	return out, nil
 }
 
+func (c *clientClient) AskLeave(ctx context.Context, in *AskLeaveRequest, opts ...grpc.CallOption) (*AskLeaveReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskLeaveReply)
+	err := c.cc.Invoke(ctx, Client_AskLeave_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientClient) LeaveOutcome(ctx context.Context, in *LeaveOutcomeRequest, opts ...grpc.CallOption) (*LeaveOutcomeReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LeaveOutcomeReply)
+	err := c.cc.Invoke(ctx, Client_LeaveOutcome_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientClient) LeaveToken(ctx context.Context, in *LeaveTokenRequest, opts ...grpc.CallOption) (*LeaveTokenReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LeaveTokenReply)
+	err := c.cc.Invoke(ctx, Client_LeaveToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientClient) EndLeave(ctx context.Context, in *EndLeaveRequest, opts ...grpc.CallOption) (*EndLeaveReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EndLeaveReply)
+	err := c.cc.Invoke(ctx, Client_EndLeave_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientClient) LeaveReads(ctx context.Context, in *LeaveReadsRequest, opts ...grpc.CallOption) (*LeaveReadsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LeaveReadsReply)
+	err := c.cc.Invoke(ctx, Client_LeaveReads_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientClient) ControlPlaneRead(ctx context.Context, in *ControlPlaneReadRequest, opts ...grpc.CallOption) (*ControlPlaneReadReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ControlPlaneReadReply)
+	err := c.cc.Invoke(ctx, Client_ControlPlaneRead_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ClientServer is the server API for Client service.
 // All implementations must embed UnimplementedClientServer
 // for forward compatibility.
@@ -474,6 +551,17 @@ type ClientServer interface {
 	// UNIMPLEMENTED.
 	Lifecycle(context.Context, *LifecycleRequest) (*LifecycleReply, error)
 	Replication(context.Context, *ReplicationRequest) (*ReplicationReply, error)
+	// A service acts for a person (protocol 1.25, feature 073): it asks for a person's leave, learns
+	// what became of the request, takes a token under a leave given, ends it, reads how often it read,
+	// and reads the control plane under it. The runtime makes each call as this service, by its own
+	// certificate. A refusal is an Error in the reply, in the control plane's words, never a gRPC
+	// status; a runtime older than 1.25 answers UNIMPLEMENTED.
+	AskLeave(context.Context, *AskLeaveRequest) (*AskLeaveReply, error)
+	LeaveOutcome(context.Context, *LeaveOutcomeRequest) (*LeaveOutcomeReply, error)
+	LeaveToken(context.Context, *LeaveTokenRequest) (*LeaveTokenReply, error)
+	EndLeave(context.Context, *EndLeaveRequest) (*EndLeaveReply, error)
+	LeaveReads(context.Context, *LeaveReadsRequest) (*LeaveReadsReply, error)
+	ControlPlaneRead(context.Context, *ControlPlaneReadRequest) (*ControlPlaneReadReply, error)
 	mustEmbedUnimplementedClientServer()
 }
 
@@ -555,6 +643,24 @@ func (UnimplementedClientServer) Lifecycle(context.Context, *LifecycleRequest) (
 }
 func (UnimplementedClientServer) Replication(context.Context, *ReplicationRequest) (*ReplicationReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method Replication not implemented")
+}
+func (UnimplementedClientServer) AskLeave(context.Context, *AskLeaveRequest) (*AskLeaveReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method AskLeave not implemented")
+}
+func (UnimplementedClientServer) LeaveOutcome(context.Context, *LeaveOutcomeRequest) (*LeaveOutcomeReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method LeaveOutcome not implemented")
+}
+func (UnimplementedClientServer) LeaveToken(context.Context, *LeaveTokenRequest) (*LeaveTokenReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method LeaveToken not implemented")
+}
+func (UnimplementedClientServer) EndLeave(context.Context, *EndLeaveRequest) (*EndLeaveReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method EndLeave not implemented")
+}
+func (UnimplementedClientServer) LeaveReads(context.Context, *LeaveReadsRequest) (*LeaveReadsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method LeaveReads not implemented")
+}
+func (UnimplementedClientServer) ControlPlaneRead(context.Context, *ControlPlaneReadRequest) (*ControlPlaneReadReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ControlPlaneRead not implemented")
 }
 func (UnimplementedClientServer) mustEmbedUnimplementedClientServer() {}
 func (UnimplementedClientServer) testEmbeddedByValue()                {}
@@ -974,6 +1080,114 @@ func _Client_Replication_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Client_AskLeave_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AskLeaveRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientServer).AskLeave(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Client_AskLeave_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientServer).AskLeave(ctx, req.(*AskLeaveRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Client_LeaveOutcome_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LeaveOutcomeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientServer).LeaveOutcome(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Client_LeaveOutcome_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientServer).LeaveOutcome(ctx, req.(*LeaveOutcomeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Client_LeaveToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LeaveTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientServer).LeaveToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Client_LeaveToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientServer).LeaveToken(ctx, req.(*LeaveTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Client_EndLeave_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EndLeaveRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientServer).EndLeave(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Client_EndLeave_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientServer).EndLeave(ctx, req.(*EndLeaveRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Client_LeaveReads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LeaveReadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientServer).LeaveReads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Client_LeaveReads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientServer).LeaveReads(ctx, req.(*LeaveReadsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Client_ControlPlaneRead_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ControlPlaneReadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientServer).ControlPlaneRead(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Client_ControlPlaneRead_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientServer).ControlPlaneRead(ctx, req.(*ControlPlaneReadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Client_ServiceDesc is the grpc.ServiceDesc for Client service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1056,6 +1270,30 @@ var Client_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Replication",
 			Handler:    _Client_Replication_Handler,
+		},
+		{
+			MethodName: "AskLeave",
+			Handler:    _Client_AskLeave_Handler,
+		},
+		{
+			MethodName: "LeaveOutcome",
+			Handler:    _Client_LeaveOutcome_Handler,
+		},
+		{
+			MethodName: "LeaveToken",
+			Handler:    _Client_LeaveToken_Handler,
+		},
+		{
+			MethodName: "EndLeave",
+			Handler:    _Client_EndLeave_Handler,
+		},
+		{
+			MethodName: "LeaveReads",
+			Handler:    _Client_LeaveReads_Handler,
+		},
+		{
+			MethodName: "ControlPlaneRead",
+			Handler:    _Client_ControlPlaneRead_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

@@ -12,7 +12,7 @@ ankka's.
 
 ## Version
 
-The protocol version is `1.24`, carried in discovery by both sides and checked by the sidecar.
+The protocol version is `1.25`, carried in discovery by both sides and checked by the sidecar.
 It is written once for code in `controlplane-api` (`Protocol.version`) and once here. `1.6` added
 the secret store: `GetSecret`, `PutSecret` and `DeleteSecret` on `Client`. `1.7` added where a topic source starts and the version of a view or
 consumer that reads one. `1.8` added `Request` on `Client`: a call to another service, made by the
@@ -91,6 +91,12 @@ and `Replication` on `Client`, with `WorkflowLifecycle`, `WorkflowStatus` and `R
 Each answers the runtime's own read,
 which runs no handler and journals nothing, and carries a refusal in the reply. An earlier runtime
 answers either rpc `UNIMPLEMENTED`, which each SDK reports as the runtime being too old.
+`1.25` added a service acting for a person under their leave: `AskLeave`, `LeaveOutcome`,
+`LeaveToken`, `EndLeave`, `LeaveReads` and `ControlPlaneRead` on `Client`; `Principal.acting`, the
+service that sent the request for the person; `only_reads` and `refuses_acting` on `Route` and
+`Endpoint`, which the sidecar enforces; and `acting` beside `attribution` on an event sourced
+entity's command and event. An earlier runtime answers the six rpcs `UNIMPLEMENTED`, and would read
+a mark as absent, so an SDK refuses to declare either mark to one, naming the version it needs.
 
 `MAJOR.MINOR`. Within a major:
 

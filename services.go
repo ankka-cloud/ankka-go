@@ -97,15 +97,19 @@ func CallService(ctx context.Context, service string, req ServiceRequest) (*Serv
 	}
 	switch r := reply.GetResult().(type) {
 	case *pb.ServiceReply_Response:
-		h := http.Header{}
-		for _, p := range r.Response.GetHeaders() {
-			h.Add(p.GetName(), p.GetValue())
-		}
-		return &ServiceResponse{Status: int(r.Response.GetStatus()), ContentType: r.Response.GetContentType(), Body: r.Response.GetBody(), Headers: h}, nil
+		return responseFromPb(r.Response), nil
 	case *pb.ServiceReply_Failure:
 		return nil, &ServiceError{Service: target, Reason: ServiceFailureReason(r.Failure.GetReason()), Detail: r.Failure.GetDetail()}
 	case *pb.ServiceReply_Error:
 		return nil, errorFromPb(r.Error)
 	}
 	return nil, &ServiceError{Service: target, Reason: ServiceUnanswered, Detail: "the sidecar answered nothing"}
+}
+
+func responseFromPb(r *pb.HttpResponse) *ServiceResponse {
+	h := http.Header{}
+	for _, p := range r.GetHeaders() {
+		h.Add(p.GetName(), p.GetValue())
+	}
+	return &ServiceResponse{Status: int(r.GetStatus()), ContentType: r.GetContentType(), Body: r.GetBody(), Headers: h}
 }

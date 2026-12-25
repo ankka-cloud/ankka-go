@@ -136,6 +136,61 @@ func (WorkflowStatus) EnumDescriptor() ([]byte, []int) {
 	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{1}
 }
 
+type LeaveState int32
+
+const (
+	LeaveState_LEAVE_STATE_UNSPECIFIED LeaveState = 0 // never sent
+	LeaveState_LEAVE_OPEN              LeaveState = 1
+	LeaveState_LEAVE_GIVEN             LeaveState = 2
+	LeaveState_LEAVE_DECLINED          LeaveState = 3
+	LeaveState_LEAVE_LAPSED            LeaveState = 4
+)
+
+// Enum value maps for LeaveState.
+var (
+	LeaveState_name = map[int32]string{
+		0: "LEAVE_STATE_UNSPECIFIED",
+		1: "LEAVE_OPEN",
+		2: "LEAVE_GIVEN",
+		3: "LEAVE_DECLINED",
+		4: "LEAVE_LAPSED",
+	}
+	LeaveState_value = map[string]int32{
+		"LEAVE_STATE_UNSPECIFIED": 0,
+		"LEAVE_OPEN":              1,
+		"LEAVE_GIVEN":             2,
+		"LEAVE_DECLINED":          3,
+		"LEAVE_LAPSED":            4,
+	}
+)
+
+func (x LeaveState) Enum() *LeaveState {
+	p := new(LeaveState)
+	*p = x
+	return p
+}
+
+func (x LeaveState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LeaveState) Descriptor() protoreflect.EnumDescriptor {
+	return file_ankka_protocol_v1_client_proto_enumTypes[2].Descriptor()
+}
+
+func (LeaveState) Type() protoreflect.EnumType {
+	return &file_ankka_protocol_v1_client_proto_enumTypes[2]
+}
+
+func (x LeaveState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LeaveState.Descriptor instead.
+func (LeaveState) EnumDescriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{2}
+}
+
 // UNANSWERED is zero on purpose: a reason a reader does not know reads as zero, and "no answer"
 // is the reading of an unknown failure that never sends anything twice.
 type ServiceFailure_Reason int32
@@ -171,11 +226,11 @@ func (x ServiceFailure_Reason) String() string {
 }
 
 func (ServiceFailure_Reason) Descriptor() protoreflect.EnumDescriptor {
-	return file_ankka_protocol_v1_client_proto_enumTypes[2].Descriptor()
+	return file_ankka_protocol_v1_client_proto_enumTypes[3].Descriptor()
 }
 
 func (ServiceFailure_Reason) Type() protoreflect.EnumType {
-	return &file_ankka_protocol_v1_client_proto_enumTypes[2]
+	return &file_ankka_protocol_v1_client_proto_enumTypes[3]
 }
 
 func (x ServiceFailure_Reason) Number() protoreflect.EnumNumber {
@@ -3842,6 +3897,1069 @@ func (*ReplicationReply_Status) isReplicationReply_Result() {}
 
 func (*ReplicationReply_Error) isReplicationReply_Result() {}
 
+// 1.25: the terms of a leave asked for. The service asking is the one whose certificate this is.
+type AskLeaveRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Allows        string                 `protobuf:"bytes,1,opt,name=allows,proto3" json:"allows,omitempty"`                                        // "read", the only value there is
+	Organizations []string               `protobuf:"bytes,2,rep,name=organizations,proto3" json:"organizations,omitempty"`                          // empty: every organization the person is a member of
+	Reference     string                 `protobuf:"bytes,3,opt,name=reference,proto3" json:"reference,omitempty"`                                  // the service's own word for what it is for
+	LastsSeconds  *int64                 `protobuf:"varint,4,opt,name=lasts_seconds,json=lastsSeconds,proto3,oneof" json:"lasts_seconds,omitempty"` // absent: as long as the installation allows
+	Metadata      *Metadata              `protobuf:"bytes,5,opt,name=metadata,proto3" json:"metadata,omitempty"`                                    // what the handler asking was given
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AskLeaveRequest) Reset() {
+	*x = AskLeaveRequest{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AskLeaveRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AskLeaveRequest) ProtoMessage() {}
+
+func (x *AskLeaveRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AskLeaveRequest.ProtoReflect.Descriptor instead.
+func (*AskLeaveRequest) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *AskLeaveRequest) GetAllows() string {
+	if x != nil {
+		return x.Allows
+	}
+	return ""
+}
+
+func (x *AskLeaveRequest) GetOrganizations() []string {
+	if x != nil {
+		return x.Organizations
+	}
+	return nil
+}
+
+func (x *AskLeaveRequest) GetReference() string {
+	if x != nil {
+		return x.Reference
+	}
+	return ""
+}
+
+func (x *AskLeaveRequest) GetLastsSeconds() int64 {
+	if x != nil && x.LastsSeconds != nil {
+		return *x.LastsSeconds
+	}
+	return 0
+}
+
+func (x *AskLeaveRequest) GetMetadata() *Metadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+type AskLeaveReply struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Reply:
+	//
+	//	*AskLeaveReply_Asked
+	//	*AskLeaveReply_Error
+	Reply         isAskLeaveReply_Reply `protobuf_oneof:"reply"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AskLeaveReply) Reset() {
+	*x = AskLeaveReply{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AskLeaveReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AskLeaveReply) ProtoMessage() {}
+
+func (x *AskLeaveReply) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AskLeaveReply.ProtoReflect.Descriptor instead.
+func (*AskLeaveReply) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *AskLeaveReply) GetReply() isAskLeaveReply_Reply {
+	if x != nil {
+		return x.Reply
+	}
+	return nil
+}
+
+func (x *AskLeaveReply) GetAsked() *LeaveAsked {
+	if x != nil {
+		if x, ok := x.Reply.(*AskLeaveReply_Asked); ok {
+			return x.Asked
+		}
+	}
+	return nil
+}
+
+func (x *AskLeaveReply) GetError() *Error {
+	if x != nil {
+		if x, ok := x.Reply.(*AskLeaveReply_Error); ok {
+			return x.Error
+		}
+	}
+	return nil
+}
+
+type isAskLeaveReply_Reply interface {
+	isAskLeaveReply_Reply()
+}
+
+type AskLeaveReply_Asked struct {
+	Asked *LeaveAsked `protobuf:"bytes,1,opt,name=asked,proto3,oneof"`
+}
+
+type AskLeaveReply_Error struct {
+	Error *Error `protobuf:"bytes,2,opt,name=error,proto3,oneof"`
+}
+
+func (*AskLeaveReply_Asked) isAskLeaveReply_Reply() {}
+
+func (*AskLeaveReply_Error) isAskLeaveReply_Reply() {}
+
+type LeaveAsked struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Code            string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`             // what the person answers; shown to them, never kept
+	Address         *string                `protobuf:"bytes,2,opt,name=address,proto3,oneof" json:"address,omitempty"` // where they answer in a browser, when there is a page
+	OpenUntilMillis int64                  `protobuf:"varint,3,opt,name=open_until_millis,json=openUntilMillis,proto3" json:"open_until_millis,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *LeaveAsked) Reset() {
+	*x = LeaveAsked{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveAsked) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveAsked) ProtoMessage() {}
+
+func (x *LeaveAsked) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveAsked.ProtoReflect.Descriptor instead.
+func (*LeaveAsked) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *LeaveAsked) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *LeaveAsked) GetAddress() string {
+	if x != nil && x.Address != nil {
+		return *x.Address
+	}
+	return ""
+}
+
+func (x *LeaveAsked) GetOpenUntilMillis() int64 {
+	if x != nil {
+		return x.OpenUntilMillis
+	}
+	return 0
+}
+
+type LeaveOutcomeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Metadata      *Metadata              `protobuf:"bytes,2,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveOutcomeRequest) Reset() {
+	*x = LeaveOutcomeRequest{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveOutcomeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveOutcomeRequest) ProtoMessage() {}
+
+func (x *LeaveOutcomeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveOutcomeRequest.ProtoReflect.Descriptor instead.
+func (*LeaveOutcomeRequest) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *LeaveOutcomeRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *LeaveOutcomeRequest) GetMetadata() *Metadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+type LeaveOutcomeReply struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Reply:
+	//
+	//	*LeaveOutcomeReply_Standing
+	//	*LeaveOutcomeReply_Error
+	Reply         isLeaveOutcomeReply_Reply `protobuf_oneof:"reply"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveOutcomeReply) Reset() {
+	*x = LeaveOutcomeReply{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveOutcomeReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveOutcomeReply) ProtoMessage() {}
+
+func (x *LeaveOutcomeReply) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveOutcomeReply.ProtoReflect.Descriptor instead.
+func (*LeaveOutcomeReply) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *LeaveOutcomeReply) GetReply() isLeaveOutcomeReply_Reply {
+	if x != nil {
+		return x.Reply
+	}
+	return nil
+}
+
+func (x *LeaveOutcomeReply) GetStanding() *LeaveStanding {
+	if x != nil {
+		if x, ok := x.Reply.(*LeaveOutcomeReply_Standing); ok {
+			return x.Standing
+		}
+	}
+	return nil
+}
+
+func (x *LeaveOutcomeReply) GetError() *Error {
+	if x != nil {
+		if x, ok := x.Reply.(*LeaveOutcomeReply_Error); ok {
+			return x.Error
+		}
+	}
+	return nil
+}
+
+type isLeaveOutcomeReply_Reply interface {
+	isLeaveOutcomeReply_Reply()
+}
+
+type LeaveOutcomeReply_Standing struct {
+	Standing *LeaveStanding `protobuf:"bytes,1,opt,name=standing,proto3,oneof"`
+}
+
+type LeaveOutcomeReply_Error struct {
+	Error *Error `protobuf:"bytes,2,opt,name=error,proto3,oneof"`
+}
+
+func (*LeaveOutcomeReply_Standing) isLeaveOutcomeReply_Reply() {}
+
+func (*LeaveOutcomeReply_Error) isLeaveOutcomeReply_Reply() {}
+
+// `leave`, `person` and `bound_millis` are set when the state is LEAVE_GIVEN.
+type LeaveStanding struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	State         LeaveState             `protobuf:"varint,1,opt,name=state,proto3,enum=ankka.protocol.v1.LeaveState" json:"state,omitempty"`
+	Leave         *string                `protobuf:"bytes,2,opt,name=leave,proto3,oneof" json:"leave,omitempty"`
+	Person        *LeavePerson           `protobuf:"bytes,3,opt,name=person,proto3,oneof" json:"person,omitempty"`
+	BoundMillis   *int64                 `protobuf:"varint,4,opt,name=bound_millis,json=boundMillis,proto3,oneof" json:"bound_millis,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveStanding) Reset() {
+	*x = LeaveStanding{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveStanding) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveStanding) ProtoMessage() {}
+
+func (x *LeaveStanding) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveStanding.ProtoReflect.Descriptor instead.
+func (*LeaveStanding) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *LeaveStanding) GetState() LeaveState {
+	if x != nil {
+		return x.State
+	}
+	return LeaveState_LEAVE_STATE_UNSPECIFIED
+}
+
+func (x *LeaveStanding) GetLeave() string {
+	if x != nil && x.Leave != nil {
+		return *x.Leave
+	}
+	return ""
+}
+
+func (x *LeaveStanding) GetPerson() *LeavePerson {
+	if x != nil {
+		return x.Person
+	}
+	return nil
+}
+
+func (x *LeaveStanding) GetBoundMillis() int64 {
+	if x != nil && x.BoundMillis != nil {
+		return *x.BoundMillis
+	}
+	return 0
+}
+
+type LeavePerson struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subject       string                 `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`
+	Display       *string                `protobuf:"bytes,2,opt,name=display,proto3,oneof" json:"display,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeavePerson) Reset() {
+	*x = LeavePerson{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeavePerson) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeavePerson) ProtoMessage() {}
+
+func (x *LeavePerson) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeavePerson.ProtoReflect.Descriptor instead.
+func (*LeavePerson) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *LeavePerson) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+func (x *LeavePerson) GetDisplay() string {
+	if x != nil && x.Display != nil {
+		return *x.Display
+	}
+	return ""
+}
+
+type LeaveTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Leave         string                 `protobuf:"bytes,1,opt,name=leave,proto3" json:"leave,omitempty"`
+	Metadata      *Metadata              `protobuf:"bytes,2,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveTokenRequest) Reset() {
+	*x = LeaveTokenRequest{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveTokenRequest) ProtoMessage() {}
+
+func (x *LeaveTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveTokenRequest.ProtoReflect.Descriptor instead.
+func (*LeaveTokenRequest) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *LeaveTokenRequest) GetLeave() string {
+	if x != nil {
+		return x.Leave
+	}
+	return ""
+}
+
+func (x *LeaveTokenRequest) GetMetadata() *Metadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+type LeaveTokenReply struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Reply:
+	//
+	//	*LeaveTokenReply_Token
+	//	*LeaveTokenReply_Error
+	Reply         isLeaveTokenReply_Reply `protobuf_oneof:"reply"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveTokenReply) Reset() {
+	*x = LeaveTokenReply{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveTokenReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveTokenReply) ProtoMessage() {}
+
+func (x *LeaveTokenReply) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveTokenReply.ProtoReflect.Descriptor instead.
+func (*LeaveTokenReply) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *LeaveTokenReply) GetReply() isLeaveTokenReply_Reply {
+	if x != nil {
+		return x.Reply
+	}
+	return nil
+}
+
+func (x *LeaveTokenReply) GetToken() *TokenUnderLeave {
+	if x != nil {
+		if x, ok := x.Reply.(*LeaveTokenReply_Token); ok {
+			return x.Token
+		}
+	}
+	return nil
+}
+
+func (x *LeaveTokenReply) GetError() *Error {
+	if x != nil {
+		if x, ok := x.Reply.(*LeaveTokenReply_Error); ok {
+			return x.Error
+		}
+	}
+	return nil
+}
+
+type isLeaveTokenReply_Reply interface {
+	isLeaveTokenReply_Reply()
+}
+
+type LeaveTokenReply_Token struct {
+	Token *TokenUnderLeave `protobuf:"bytes,1,opt,name=token,proto3,oneof"`
+}
+
+type LeaveTokenReply_Error struct {
+	Error *Error `protobuf:"bytes,2,opt,name=error,proto3,oneof"` // its message says how an ended leave ended
+}
+
+func (*LeaveTokenReply_Token) isLeaveTokenReply_Reply() {}
+
+func (*LeaveTokenReply_Error) isLeaveTokenReply_Reply() {}
+
+type TokenUnderLeave struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Token           string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	ExpiresAtMillis int64                  `protobuf:"varint,2,opt,name=expires_at_millis,json=expiresAtMillis,proto3" json:"expires_at_millis,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *TokenUnderLeave) Reset() {
+	*x = TokenUnderLeave{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TokenUnderLeave) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TokenUnderLeave) ProtoMessage() {}
+
+func (x *TokenUnderLeave) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TokenUnderLeave.ProtoReflect.Descriptor instead.
+func (*TokenUnderLeave) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *TokenUnderLeave) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *TokenUnderLeave) GetExpiresAtMillis() int64 {
+	if x != nil {
+		return x.ExpiresAtMillis
+	}
+	return 0
+}
+
+type EndLeaveRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Leave         string                 `protobuf:"bytes,1,opt,name=leave,proto3" json:"leave,omitempty"`
+	Metadata      *Metadata              `protobuf:"bytes,2,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EndLeaveRequest) Reset() {
+	*x = EndLeaveRequest{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EndLeaveRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EndLeaveRequest) ProtoMessage() {}
+
+func (x *EndLeaveRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EndLeaveRequest.ProtoReflect.Descriptor instead.
+func (*EndLeaveRequest) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *EndLeaveRequest) GetLeave() string {
+	if x != nil {
+		return x.Leave
+	}
+	return ""
+}
+
+func (x *EndLeaveRequest) GetMetadata() *Metadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+type EndLeaveReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Error         *Error                 `protobuf:"bytes,1,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EndLeaveReply) Reset() {
+	*x = EndLeaveReply{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EndLeaveReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EndLeaveReply) ProtoMessage() {}
+
+func (x *EndLeaveReply) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EndLeaveReply.ProtoReflect.Descriptor instead.
+func (*EndLeaveReply) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *EndLeaveReply) GetError() *Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+type LeaveReadsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Leave         string                 `protobuf:"bytes,1,opt,name=leave,proto3" json:"leave,omitempty"`
+	Metadata      *Metadata              `protobuf:"bytes,2,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveReadsRequest) Reset() {
+	*x = LeaveReadsRequest{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveReadsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveReadsRequest) ProtoMessage() {}
+
+func (x *LeaveReadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveReadsRequest.ProtoReflect.Descriptor instead.
+func (*LeaveReadsRequest) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *LeaveReadsRequest) GetLeave() string {
+	if x != nil {
+		return x.Leave
+	}
+	return ""
+}
+
+func (x *LeaveReadsRequest) GetMetadata() *Metadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+type LeaveReadsReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Readings      []*LeaveReading        `protobuf:"bytes,1,rep,name=readings,proto3" json:"readings,omitempty"`
+	Error         *Error                 `protobuf:"bytes,2,opt,name=error,proto3" json:"error,omitempty"` // unset: success
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveReadsReply) Reset() {
+	*x = LeaveReadsReply{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveReadsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveReadsReply) ProtoMessage() {}
+
+func (x *LeaveReadsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveReadsReply.ProtoReflect.Descriptor instead.
+func (*LeaveReadsReply) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *LeaveReadsReply) GetReadings() []*LeaveReading {
+	if x != nil {
+		return x.Readings
+	}
+	return nil
+}
+
+func (x *LeaveReadsReply) GetError() *Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+type LeaveReading struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Reading       string                 `protobuf:"bytes,1,opt,name=reading,proto3" json:"reading,omitempty"` // "GET /projects/shop"
+	Answered      int64                  `protobuf:"varint,2,opt,name=answered,proto3" json:"answered,omitempty"`
+	Refused       int64                  `protobuf:"varint,3,opt,name=refused,proto3" json:"refused,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveReading) Reset() {
+	*x = LeaveReading{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveReading) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveReading) ProtoMessage() {}
+
+func (x *LeaveReading) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveReading.ProtoReflect.Descriptor instead.
+func (*LeaveReading) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *LeaveReading) GetReading() string {
+	if x != nil {
+		return x.Reading
+	}
+	return ""
+}
+
+func (x *LeaveReading) GetAnswered() int64 {
+	if x != nil {
+		return x.Answered
+	}
+	return 0
+}
+
+func (x *LeaveReading) GetRefused() int64 {
+	if x != nil {
+		return x.Refused
+	}
+	return 0
+}
+
+// A GET of the control plane under a leave: `path` starts with "/", the query part of it.
+type ControlPlaneReadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Leave         string                 `protobuf:"bytes,1,opt,name=leave,proto3" json:"leave,omitempty"`
+	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	Metadata      *Metadata              `protobuf:"bytes,3,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlPlaneReadRequest) Reset() {
+	*x = ControlPlaneReadRequest{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlPlaneReadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlPlaneReadRequest) ProtoMessage() {}
+
+func (x *ControlPlaneReadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlPlaneReadRequest.ProtoReflect.Descriptor instead.
+func (*ControlPlaneReadRequest) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *ControlPlaneReadRequest) GetLeave() string {
+	if x != nil {
+		return x.Leave
+	}
+	return ""
+}
+
+func (x *ControlPlaneReadRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *ControlPlaneReadRequest) GetMetadata() *Metadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+type ControlPlaneReadReply struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Reply:
+	//
+	//	*ControlPlaneReadReply_Response
+	//	*ControlPlaneReadReply_Error
+	Reply         isControlPlaneReadReply_Reply `protobuf_oneof:"reply"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlPlaneReadReply) Reset() {
+	*x = ControlPlaneReadReply{}
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlPlaneReadReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlPlaneReadReply) ProtoMessage() {}
+
+func (x *ControlPlaneReadReply) ProtoReflect() protoreflect.Message {
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlPlaneReadReply.ProtoReflect.Descriptor instead.
+func (*ControlPlaneReadReply) Descriptor() ([]byte, []int) {
+	return file_ankka_protocol_v1_client_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *ControlPlaneReadReply) GetReply() isControlPlaneReadReply_Reply {
+	if x != nil {
+		return x.Reply
+	}
+	return nil
+}
+
+func (x *ControlPlaneReadReply) GetResponse() *HttpResponse {
+	if x != nil {
+		if x, ok := x.Reply.(*ControlPlaneReadReply_Response); ok {
+			return x.Response
+		}
+	}
+	return nil
+}
+
+func (x *ControlPlaneReadReply) GetError() *Error {
+	if x != nil {
+		if x, ok := x.Reply.(*ControlPlaneReadReply_Error); ok {
+			return x.Error
+		}
+	}
+	return nil
+}
+
+type isControlPlaneReadReply_Reply interface {
+	isControlPlaneReadReply_Reply()
+}
+
+type ControlPlaneReadReply_Response struct {
+	Response *HttpResponse `protobuf:"bytes,1,opt,name=response,proto3,oneof"` // the control plane answered, whatever its status
+}
+
+type ControlPlaneReadReply_Error struct {
+	Error *Error `protobuf:"bytes,2,opt,name=error,proto3,oneof"`
+}
+
+func (*ControlPlaneReadReply_Response) isControlPlaneReadReply_Reply() {}
+
+func (*ControlPlaneReadReply_Error) isControlPlaneReadReply_Reply() {}
+
 type IssueClientKeyReply_Issued struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -3852,7 +4970,7 @@ type IssueClientKeyReply_Issued struct {
 
 func (x *IssueClientKeyReply_Issued) Reset() {
 	*x = IssueClientKeyReply_Issued{}
-	mi := &file_ankka_protocol_v1_client_proto_msgTypes[51]
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3864,7 +4982,7 @@ func (x *IssueClientKeyReply_Issued) String() string {
 func (*IssueClientKeyReply_Issued) ProtoMessage() {}
 
 func (x *IssueClientKeyReply_Issued) ProtoReflect() protoreflect.Message {
-	mi := &file_ankka_protocol_v1_client_proto_msgTypes[51]
+	mi := &file_ankka_protocol_v1_client_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4188,7 +5306,78 @@ const file_ankka_protocol_v1_client_proto_rawDesc = "" +
 	"\x10ReplicationReply\x12>\n" +
 	"\x06status\x18\x01 \x01(\v2$.ankka.protocol.v1.ReplicationStatusH\x00R\x06status\x120\n" +
 	"\x05error\x18\x02 \x01(\v2\x18.ankka.protocol.v1.ErrorH\x00R\x05errorB\b\n" +
-	"\x06result*N\n" +
+	"\x06result\"\xe2\x01\n" +
+	"\x0fAskLeaveRequest\x12\x16\n" +
+	"\x06allows\x18\x01 \x01(\tR\x06allows\x12$\n" +
+	"\rorganizations\x18\x02 \x03(\tR\rorganizations\x12\x1c\n" +
+	"\treference\x18\x03 \x01(\tR\treference\x12(\n" +
+	"\rlasts_seconds\x18\x04 \x01(\x03H\x00R\flastsSeconds\x88\x01\x01\x127\n" +
+	"\bmetadata\x18\x05 \x01(\v2\x1b.ankka.protocol.v1.MetadataR\bmetadataB\x10\n" +
+	"\x0e_lasts_seconds\"\x81\x01\n" +
+	"\rAskLeaveReply\x125\n" +
+	"\x05asked\x18\x01 \x01(\v2\x1d.ankka.protocol.v1.LeaveAskedH\x00R\x05asked\x120\n" +
+	"\x05error\x18\x02 \x01(\v2\x18.ankka.protocol.v1.ErrorH\x00R\x05errorB\a\n" +
+	"\x05reply\"w\n" +
+	"\n" +
+	"LeaveAsked\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x1d\n" +
+	"\aaddress\x18\x02 \x01(\tH\x00R\aaddress\x88\x01\x01\x12*\n" +
+	"\x11open_until_millis\x18\x03 \x01(\x03R\x0fopenUntilMillisB\n" +
+	"\n" +
+	"\b_address\"b\n" +
+	"\x13LeaveOutcomeRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x127\n" +
+	"\bmetadata\x18\x02 \x01(\v2\x1b.ankka.protocol.v1.MetadataR\bmetadata\"\x8e\x01\n" +
+	"\x11LeaveOutcomeReply\x12>\n" +
+	"\bstanding\x18\x01 \x01(\v2 .ankka.protocol.v1.LeaveStandingH\x00R\bstanding\x120\n" +
+	"\x05error\x18\x02 \x01(\v2\x18.ankka.protocol.v1.ErrorH\x00R\x05errorB\a\n" +
+	"\x05reply\"\xea\x01\n" +
+	"\rLeaveStanding\x123\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1d.ankka.protocol.v1.LeaveStateR\x05state\x12\x19\n" +
+	"\x05leave\x18\x02 \x01(\tH\x00R\x05leave\x88\x01\x01\x12;\n" +
+	"\x06person\x18\x03 \x01(\v2\x1e.ankka.protocol.v1.LeavePersonH\x01R\x06person\x88\x01\x01\x12&\n" +
+	"\fbound_millis\x18\x04 \x01(\x03H\x02R\vboundMillis\x88\x01\x01B\b\n" +
+	"\x06_leaveB\t\n" +
+	"\a_personB\x0f\n" +
+	"\r_bound_millis\"R\n" +
+	"\vLeavePerson\x12\x18\n" +
+	"\asubject\x18\x01 \x01(\tR\asubject\x12\x1d\n" +
+	"\adisplay\x18\x02 \x01(\tH\x00R\adisplay\x88\x01\x01B\n" +
+	"\n" +
+	"\b_display\"b\n" +
+	"\x11LeaveTokenRequest\x12\x14\n" +
+	"\x05leave\x18\x01 \x01(\tR\x05leave\x127\n" +
+	"\bmetadata\x18\x02 \x01(\v2\x1b.ankka.protocol.v1.MetadataR\bmetadata\"\x88\x01\n" +
+	"\x0fLeaveTokenReply\x12:\n" +
+	"\x05token\x18\x01 \x01(\v2\".ankka.protocol.v1.TokenUnderLeaveH\x00R\x05token\x120\n" +
+	"\x05error\x18\x02 \x01(\v2\x18.ankka.protocol.v1.ErrorH\x00R\x05errorB\a\n" +
+	"\x05reply\"S\n" +
+	"\x0fTokenUnderLeave\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12*\n" +
+	"\x11expires_at_millis\x18\x02 \x01(\x03R\x0fexpiresAtMillis\"`\n" +
+	"\x0fEndLeaveRequest\x12\x14\n" +
+	"\x05leave\x18\x01 \x01(\tR\x05leave\x127\n" +
+	"\bmetadata\x18\x02 \x01(\v2\x1b.ankka.protocol.v1.MetadataR\bmetadata\"?\n" +
+	"\rEndLeaveReply\x12.\n" +
+	"\x05error\x18\x01 \x01(\v2\x18.ankka.protocol.v1.ErrorR\x05error\"b\n" +
+	"\x11LeaveReadsRequest\x12\x14\n" +
+	"\x05leave\x18\x01 \x01(\tR\x05leave\x127\n" +
+	"\bmetadata\x18\x02 \x01(\v2\x1b.ankka.protocol.v1.MetadataR\bmetadata\"~\n" +
+	"\x0fLeaveReadsReply\x12;\n" +
+	"\breadings\x18\x01 \x03(\v2\x1f.ankka.protocol.v1.LeaveReadingR\breadings\x12.\n" +
+	"\x05error\x18\x02 \x01(\v2\x18.ankka.protocol.v1.ErrorR\x05error\"^\n" +
+	"\fLeaveReading\x12\x18\n" +
+	"\areading\x18\x01 \x01(\tR\areading\x12\x1a\n" +
+	"\banswered\x18\x02 \x01(\x03R\banswered\x12\x18\n" +
+	"\arefused\x18\x03 \x01(\x03R\arefused\"|\n" +
+	"\x17ControlPlaneReadRequest\x12\x14\n" +
+	"\x05leave\x18\x01 \x01(\tR\x05leave\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x127\n" +
+	"\bmetadata\x18\x03 \x01(\v2\x1b.ankka.protocol.v1.MetadataR\bmetadata\"\x91\x01\n" +
+	"\x15ControlPlaneReadReply\x12=\n" +
+	"\bresponse\x18\x01 \x01(\v2\x1f.ankka.protocol.v1.HttpResponseH\x00R\bresponse\x120\n" +
+	"\x05error\x18\x02 \x01(\v2\x18.ankka.protocol.v1.ErrorH\x00R\x05errorB\a\n" +
+	"\x05reply*N\n" +
 	"\bOverflow\x12\r\n" +
 	"\tDROP_HEAD\x10\x00\x12\r\n" +
 	"\tDROP_TAIL\x10\x01\x12\f\n" +
@@ -4203,7 +5392,15 @@ const file_ankka_protocol_v1_client_proto_rawDesc = "" +
 	"\x06PAUSED\x10\x03\x12\r\n" +
 	"\tCOMPLETED\x10\x04\x12\n" +
 	"\n" +
-	"\x06FAILED\x10\x052\xa6\x10\n" +
+	"\x06FAILED\x10\x05*p\n" +
+	"\n" +
+	"LeaveState\x12\x1b\n" +
+	"\x17LEAVE_STATE_UNSPECIFIED\x10\x00\x12\x0e\n" +
+	"\n" +
+	"LEAVE_OPEN\x10\x01\x12\x0f\n" +
+	"\vLEAVE_GIVEN\x10\x02\x12\x12\n" +
+	"\x0eLEAVE_DECLINED\x10\x03\x12\x10\n" +
+	"\fLEAVE_LAPSED\x10\x042\xc2\x14\n" +
 	"\x06Client\x12J\n" +
 	"\x06Invoke\x12 .ankka.protocol.v1.InvokeRequest\x1a\x1e.ankka.protocol.v1.InvokeReply\x12R\n" +
 	"\fInvokeStream\x12 .ankka.protocol.v1.InvokeRequest\x1a\x1e.ankka.protocol.v1.StreamToken0\x01\x12G\n" +
@@ -4229,7 +5426,15 @@ const file_ankka_protocol_v1_client_proto_rawDesc = "" +
 	"\n" +
 	"AskErasure\x12$.ankka.protocol.v1.AskErasureRequest\x1a\".ankka.protocol.v1.AskErasureReply\x12S\n" +
 	"\tLifecycle\x12#.ankka.protocol.v1.LifecycleRequest\x1a!.ankka.protocol.v1.LifecycleReply\x12Y\n" +
-	"\vReplication\x12%.ankka.protocol.v1.ReplicationRequest\x1a#.ankka.protocol.v1.ReplicationReplyB\xb7\x01\n" +
+	"\vReplication\x12%.ankka.protocol.v1.ReplicationRequest\x1a#.ankka.protocol.v1.ReplicationReply\x12P\n" +
+	"\bAskLeave\x12\".ankka.protocol.v1.AskLeaveRequest\x1a .ankka.protocol.v1.AskLeaveReply\x12\\\n" +
+	"\fLeaveOutcome\x12&.ankka.protocol.v1.LeaveOutcomeRequest\x1a$.ankka.protocol.v1.LeaveOutcomeReply\x12V\n" +
+	"\n" +
+	"LeaveToken\x12$.ankka.protocol.v1.LeaveTokenRequest\x1a\".ankka.protocol.v1.LeaveTokenReply\x12P\n" +
+	"\bEndLeave\x12\".ankka.protocol.v1.EndLeaveRequest\x1a .ankka.protocol.v1.EndLeaveReply\x12V\n" +
+	"\n" +
+	"LeaveReads\x12$.ankka.protocol.v1.LeaveReadsRequest\x1a\".ankka.protocol.v1.LeaveReadsReply\x12h\n" +
+	"\x10ControlPlaneRead\x12*.ankka.protocol.v1.ControlPlaneReadRequest\x1a(.ankka.protocol.v1.ControlPlaneReadReplyB\xb7\x01\n" +
 	"\x15com.ankka.protocol.v1B\vClientProtoP\x01Z+github.com/ankka-cloud/ankka-go/internal/pb\xa2\x02\x03APX\xaa\x02\x11Ankka.Protocol.V1\xca\x02\x11Ankka\\Protocol\\V1\xe2\x02\x1dAnkka\\Protocol\\V1\\GPBMetadata\xea\x02\x13Ankka::Protocol::V1b\x06proto3"
 
 var (
@@ -4244,197 +5449,246 @@ func file_ankka_protocol_v1_client_proto_rawDescGZIP() []byte {
 	return file_ankka_protocol_v1_client_proto_rawDescData
 }
 
-var file_ankka_protocol_v1_client_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_ankka_protocol_v1_client_proto_msgTypes = make([]protoimpl.MessageInfo, 56)
+var file_ankka_protocol_v1_client_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_ankka_protocol_v1_client_proto_msgTypes = make([]protoimpl.MessageInfo, 73)
 var file_ankka_protocol_v1_client_proto_goTypes = []any{
 	(Overflow)(0),                      // 0: ankka.protocol.v1.Overflow
 	(WorkflowStatus)(0),                // 1: ankka.protocol.v1.WorkflowStatus
-	(ServiceFailure_Reason)(0),         // 2: ankka.protocol.v1.ServiceFailure.Reason
-	(*IssueClientKeyRequest)(nil),      // 3: ankka.protocol.v1.IssueClientKeyRequest
-	(*IssueClientKeyReply)(nil),        // 4: ankka.protocol.v1.IssueClientKeyReply
-	(*ListClientKeysRequest)(nil),      // 5: ankka.protocol.v1.ListClientKeysRequest
-	(*ListClientKeysReply)(nil),        // 6: ankka.protocol.v1.ListClientKeysReply
-	(*ClientKeySummary)(nil),           // 7: ankka.protocol.v1.ClientKeySummary
-	(*RevokeClientKeyRequest)(nil),     // 8: ankka.protocol.v1.RevokeClientKeyRequest
-	(*RevokeClientKeyReply)(nil),       // 9: ankka.protocol.v1.RevokeClientKeyReply
-	(*AwaitEndRequest)(nil),            // 10: ankka.protocol.v1.AwaitEndRequest
-	(*InvokeRequest)(nil),              // 11: ankka.protocol.v1.InvokeRequest
-	(*InvokeReply)(nil),                // 12: ankka.protocol.v1.InvokeReply
-	(*StreamToken)(nil),                // 13: ankka.protocol.v1.StreamToken
-	(*ApprovalAwaited)(nil),            // 14: ankka.protocol.v1.ApprovalAwaited
-	(*ApprovalRequest)(nil),            // 15: ankka.protocol.v1.ApprovalRequest
-	(*DecideRequest)(nil),              // 16: ankka.protocol.v1.DecideRequest
-	(*QueryRequest)(nil),               // 17: ankka.protocol.v1.QueryRequest
-	(*QueryReply)(nil),                 // 18: ankka.protocol.v1.QueryReply
-	(*RowFrame)(nil),                   // 19: ankka.protocol.v1.RowFrame
-	(*WatchedRow)(nil),                 // 20: ankka.protocol.v1.WatchedRow
-	(*Removed)(nil),                    // 21: ankka.protocol.v1.Removed
-	(*Ended)(nil),                      // 22: ankka.protocol.v1.Ended
-	(*WatchRequest)(nil),               // 23: ankka.protocol.v1.WatchRequest
-	(*Named)(nil),                      // 24: ankka.protocol.v1.Named
-	(*ScheduleRequest)(nil),            // 25: ankka.protocol.v1.ScheduleRequest
-	(*CancelRequest)(nil),              // 26: ankka.protocol.v1.CancelRequest
-	(*ScheduleRecurringRequest)(nil),   // 27: ankka.protocol.v1.ScheduleRecurringRequest
-	(*ScheduleRecurringReply)(nil),     // 28: ankka.protocol.v1.ScheduleRecurringReply
-	(*GetSecretRequest)(nil),           // 29: ankka.protocol.v1.GetSecretRequest
-	(*GetSecretReply)(nil),             // 30: ankka.protocol.v1.GetSecretReply
-	(*PutSecretRequest)(nil),           // 31: ankka.protocol.v1.PutSecretRequest
-	(*PutSecretReply)(nil),             // 32: ankka.protocol.v1.PutSecretReply
-	(*DeleteSecretRequest)(nil),        // 33: ankka.protocol.v1.DeleteSecretRequest
-	(*DeleteSecretReply)(nil),          // 34: ankka.protocol.v1.DeleteSecretReply
-	(*ServiceRequest)(nil),             // 35: ankka.protocol.v1.ServiceRequest
-	(*ServiceReply)(nil),               // 36: ankka.protocol.v1.ServiceReply
-	(*ServiceFailure)(nil),             // 37: ankka.protocol.v1.ServiceFailure
-	(*SubjectKeyRequest)(nil),          // 38: ankka.protocol.v1.SubjectKeyRequest
-	(*SubjectKeyReply)(nil),            // 39: ankka.protocol.v1.SubjectKeyReply
-	(*SubjectNoticesRequest)(nil),      // 40: ankka.protocol.v1.SubjectNoticesRequest
-	(*SubjectNotice)(nil),              // 41: ankka.protocol.v1.SubjectNotice
-	(*SubjectNoticeAck)(nil),           // 42: ankka.protocol.v1.SubjectNoticeAck
-	(*SubjectNoticeAckReply)(nil),      // 43: ankka.protocol.v1.SubjectNoticeAckReply
-	(*AskErasureRequest)(nil),          // 44: ankka.protocol.v1.AskErasureRequest
-	(*AskErasureReply)(nil),            // 45: ankka.protocol.v1.AskErasureReply
-	(*ErasureAsked)(nil),               // 46: ankka.protocol.v1.ErasureAsked
-	(*LifecycleRequest)(nil),           // 47: ankka.protocol.v1.LifecycleRequest
-	(*WorkflowLifecycle)(nil),          // 48: ankka.protocol.v1.WorkflowLifecycle
-	(*LifecycleReply)(nil),             // 49: ankka.protocol.v1.LifecycleReply
-	(*ReplicationRequest)(nil),         // 50: ankka.protocol.v1.ReplicationRequest
-	(*ReplicationStatus)(nil),          // 51: ankka.protocol.v1.ReplicationStatus
-	(*ReplicationReply)(nil),           // 52: ankka.protocol.v1.ReplicationReply
-	nil,                                // 53: ankka.protocol.v1.IssueClientKeyRequest.AttributesEntry
-	(*IssueClientKeyReply_Issued)(nil), // 54: ankka.protocol.v1.IssueClientKeyReply.Issued
-	nil,                                // 55: ankka.protocol.v1.ClientKeySummary.AttributesEntry
-	nil,                                // 56: ankka.protocol.v1.QueryRequest.ValuesEntry
-	nil,                                // 57: ankka.protocol.v1.Named.ValuesEntry
-	nil,                                // 58: ankka.protocol.v1.WorkflowLifecycle.RetriesEntry
-	(*Metadata)(nil),                   // 59: ankka.protocol.v1.Metadata
-	(*Error)(nil),                      // 60: ankka.protocol.v1.Error
-	(Kind)(0),                          // 61: ankka.protocol.v1.Kind
-	(*Payload)(nil),                    // 62: ankka.protocol.v1.Payload
-	(*Outcome_Reply)(nil),              // 63: ankka.protocol.v1.Outcome.Reply
-	(*Empty)(nil),                      // 64: ankka.protocol.v1.Empty
-	(*HttpRequest_Pair)(nil),           // 65: ankka.protocol.v1.HttpRequest.Pair
-	(*HttpResponse)(nil),               // 66: ankka.protocol.v1.HttpResponse
+	(LeaveState)(0),                    // 2: ankka.protocol.v1.LeaveState
+	(ServiceFailure_Reason)(0),         // 3: ankka.protocol.v1.ServiceFailure.Reason
+	(*IssueClientKeyRequest)(nil),      // 4: ankka.protocol.v1.IssueClientKeyRequest
+	(*IssueClientKeyReply)(nil),        // 5: ankka.protocol.v1.IssueClientKeyReply
+	(*ListClientKeysRequest)(nil),      // 6: ankka.protocol.v1.ListClientKeysRequest
+	(*ListClientKeysReply)(nil),        // 7: ankka.protocol.v1.ListClientKeysReply
+	(*ClientKeySummary)(nil),           // 8: ankka.protocol.v1.ClientKeySummary
+	(*RevokeClientKeyRequest)(nil),     // 9: ankka.protocol.v1.RevokeClientKeyRequest
+	(*RevokeClientKeyReply)(nil),       // 10: ankka.protocol.v1.RevokeClientKeyReply
+	(*AwaitEndRequest)(nil),            // 11: ankka.protocol.v1.AwaitEndRequest
+	(*InvokeRequest)(nil),              // 12: ankka.protocol.v1.InvokeRequest
+	(*InvokeReply)(nil),                // 13: ankka.protocol.v1.InvokeReply
+	(*StreamToken)(nil),                // 14: ankka.protocol.v1.StreamToken
+	(*ApprovalAwaited)(nil),            // 15: ankka.protocol.v1.ApprovalAwaited
+	(*ApprovalRequest)(nil),            // 16: ankka.protocol.v1.ApprovalRequest
+	(*DecideRequest)(nil),              // 17: ankka.protocol.v1.DecideRequest
+	(*QueryRequest)(nil),               // 18: ankka.protocol.v1.QueryRequest
+	(*QueryReply)(nil),                 // 19: ankka.protocol.v1.QueryReply
+	(*RowFrame)(nil),                   // 20: ankka.protocol.v1.RowFrame
+	(*WatchedRow)(nil),                 // 21: ankka.protocol.v1.WatchedRow
+	(*Removed)(nil),                    // 22: ankka.protocol.v1.Removed
+	(*Ended)(nil),                      // 23: ankka.protocol.v1.Ended
+	(*WatchRequest)(nil),               // 24: ankka.protocol.v1.WatchRequest
+	(*Named)(nil),                      // 25: ankka.protocol.v1.Named
+	(*ScheduleRequest)(nil),            // 26: ankka.protocol.v1.ScheduleRequest
+	(*CancelRequest)(nil),              // 27: ankka.protocol.v1.CancelRequest
+	(*ScheduleRecurringRequest)(nil),   // 28: ankka.protocol.v1.ScheduleRecurringRequest
+	(*ScheduleRecurringReply)(nil),     // 29: ankka.protocol.v1.ScheduleRecurringReply
+	(*GetSecretRequest)(nil),           // 30: ankka.protocol.v1.GetSecretRequest
+	(*GetSecretReply)(nil),             // 31: ankka.protocol.v1.GetSecretReply
+	(*PutSecretRequest)(nil),           // 32: ankka.protocol.v1.PutSecretRequest
+	(*PutSecretReply)(nil),             // 33: ankka.protocol.v1.PutSecretReply
+	(*DeleteSecretRequest)(nil),        // 34: ankka.protocol.v1.DeleteSecretRequest
+	(*DeleteSecretReply)(nil),          // 35: ankka.protocol.v1.DeleteSecretReply
+	(*ServiceRequest)(nil),             // 36: ankka.protocol.v1.ServiceRequest
+	(*ServiceReply)(nil),               // 37: ankka.protocol.v1.ServiceReply
+	(*ServiceFailure)(nil),             // 38: ankka.protocol.v1.ServiceFailure
+	(*SubjectKeyRequest)(nil),          // 39: ankka.protocol.v1.SubjectKeyRequest
+	(*SubjectKeyReply)(nil),            // 40: ankka.protocol.v1.SubjectKeyReply
+	(*SubjectNoticesRequest)(nil),      // 41: ankka.protocol.v1.SubjectNoticesRequest
+	(*SubjectNotice)(nil),              // 42: ankka.protocol.v1.SubjectNotice
+	(*SubjectNoticeAck)(nil),           // 43: ankka.protocol.v1.SubjectNoticeAck
+	(*SubjectNoticeAckReply)(nil),      // 44: ankka.protocol.v1.SubjectNoticeAckReply
+	(*AskErasureRequest)(nil),          // 45: ankka.protocol.v1.AskErasureRequest
+	(*AskErasureReply)(nil),            // 46: ankka.protocol.v1.AskErasureReply
+	(*ErasureAsked)(nil),               // 47: ankka.protocol.v1.ErasureAsked
+	(*LifecycleRequest)(nil),           // 48: ankka.protocol.v1.LifecycleRequest
+	(*WorkflowLifecycle)(nil),          // 49: ankka.protocol.v1.WorkflowLifecycle
+	(*LifecycleReply)(nil),             // 50: ankka.protocol.v1.LifecycleReply
+	(*ReplicationRequest)(nil),         // 51: ankka.protocol.v1.ReplicationRequest
+	(*ReplicationStatus)(nil),          // 52: ankka.protocol.v1.ReplicationStatus
+	(*ReplicationReply)(nil),           // 53: ankka.protocol.v1.ReplicationReply
+	(*AskLeaveRequest)(nil),            // 54: ankka.protocol.v1.AskLeaveRequest
+	(*AskLeaveReply)(nil),              // 55: ankka.protocol.v1.AskLeaveReply
+	(*LeaveAsked)(nil),                 // 56: ankka.protocol.v1.LeaveAsked
+	(*LeaveOutcomeRequest)(nil),        // 57: ankka.protocol.v1.LeaveOutcomeRequest
+	(*LeaveOutcomeReply)(nil),          // 58: ankka.protocol.v1.LeaveOutcomeReply
+	(*LeaveStanding)(nil),              // 59: ankka.protocol.v1.LeaveStanding
+	(*LeavePerson)(nil),                // 60: ankka.protocol.v1.LeavePerson
+	(*LeaveTokenRequest)(nil),          // 61: ankka.protocol.v1.LeaveTokenRequest
+	(*LeaveTokenReply)(nil),            // 62: ankka.protocol.v1.LeaveTokenReply
+	(*TokenUnderLeave)(nil),            // 63: ankka.protocol.v1.TokenUnderLeave
+	(*EndLeaveRequest)(nil),            // 64: ankka.protocol.v1.EndLeaveRequest
+	(*EndLeaveReply)(nil),              // 65: ankka.protocol.v1.EndLeaveReply
+	(*LeaveReadsRequest)(nil),          // 66: ankka.protocol.v1.LeaveReadsRequest
+	(*LeaveReadsReply)(nil),            // 67: ankka.protocol.v1.LeaveReadsReply
+	(*LeaveReading)(nil),               // 68: ankka.protocol.v1.LeaveReading
+	(*ControlPlaneReadRequest)(nil),    // 69: ankka.protocol.v1.ControlPlaneReadRequest
+	(*ControlPlaneReadReply)(nil),      // 70: ankka.protocol.v1.ControlPlaneReadReply
+	nil,                                // 71: ankka.protocol.v1.IssueClientKeyRequest.AttributesEntry
+	(*IssueClientKeyReply_Issued)(nil), // 72: ankka.protocol.v1.IssueClientKeyReply.Issued
+	nil,                                // 73: ankka.protocol.v1.ClientKeySummary.AttributesEntry
+	nil,                                // 74: ankka.protocol.v1.QueryRequest.ValuesEntry
+	nil,                                // 75: ankka.protocol.v1.Named.ValuesEntry
+	nil,                                // 76: ankka.protocol.v1.WorkflowLifecycle.RetriesEntry
+	(*Metadata)(nil),                   // 77: ankka.protocol.v1.Metadata
+	(*Error)(nil),                      // 78: ankka.protocol.v1.Error
+	(Kind)(0),                          // 79: ankka.protocol.v1.Kind
+	(*Payload)(nil),                    // 80: ankka.protocol.v1.Payload
+	(*Outcome_Reply)(nil),              // 81: ankka.protocol.v1.Outcome.Reply
+	(*Empty)(nil),                      // 82: ankka.protocol.v1.Empty
+	(*HttpRequest_Pair)(nil),           // 83: ankka.protocol.v1.HttpRequest.Pair
+	(*HttpResponse)(nil),               // 84: ankka.protocol.v1.HttpResponse
 }
 var file_ankka_protocol_v1_client_proto_depIdxs = []int32{
-	53, // 0: ankka.protocol.v1.IssueClientKeyRequest.attributes:type_name -> ankka.protocol.v1.IssueClientKeyRequest.AttributesEntry
-	59, // 1: ankka.protocol.v1.IssueClientKeyRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	54, // 2: ankka.protocol.v1.IssueClientKeyReply.issued:type_name -> ankka.protocol.v1.IssueClientKeyReply.Issued
-	60, // 3: ankka.protocol.v1.IssueClientKeyReply.error:type_name -> ankka.protocol.v1.Error
-	59, // 4: ankka.protocol.v1.ListClientKeysRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	7,  // 5: ankka.protocol.v1.ListClientKeysReply.keys:type_name -> ankka.protocol.v1.ClientKeySummary
-	60, // 6: ankka.protocol.v1.ListClientKeysReply.error:type_name -> ankka.protocol.v1.Error
-	55, // 7: ankka.protocol.v1.ClientKeySummary.attributes:type_name -> ankka.protocol.v1.ClientKeySummary.AttributesEntry
-	59, // 8: ankka.protocol.v1.RevokeClientKeyRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	60, // 9: ankka.protocol.v1.RevokeClientKeyReply.error:type_name -> ankka.protocol.v1.Error
-	59, // 10: ankka.protocol.v1.AwaitEndRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	61, // 11: ankka.protocol.v1.InvokeRequest.kind:type_name -> ankka.protocol.v1.Kind
-	62, // 12: ankka.protocol.v1.InvokeRequest.payload:type_name -> ankka.protocol.v1.Payload
-	59, // 13: ankka.protocol.v1.InvokeRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	63, // 14: ankka.protocol.v1.InvokeReply.reply:type_name -> ankka.protocol.v1.Outcome.Reply
-	60, // 15: ankka.protocol.v1.InvokeReply.error:type_name -> ankka.protocol.v1.Error
-	14, // 16: ankka.protocol.v1.InvokeReply.approval:type_name -> ankka.protocol.v1.ApprovalAwaited
-	64, // 17: ankka.protocol.v1.StreamToken.completed:type_name -> ankka.protocol.v1.Empty
-	60, // 18: ankka.protocol.v1.StreamToken.failed:type_name -> ankka.protocol.v1.Error
-	14, // 19: ankka.protocol.v1.StreamToken.approval:type_name -> ankka.protocol.v1.ApprovalAwaited
-	64, // 20: ankka.protocol.v1.StreamToken.heartbeat:type_name -> ankka.protocol.v1.Empty
-	62, // 21: ankka.protocol.v1.StreamToken.ended:type_name -> ankka.protocol.v1.Payload
-	15, // 22: ankka.protocol.v1.ApprovalAwaited.requests:type_name -> ankka.protocol.v1.ApprovalRequest
-	61, // 23: ankka.protocol.v1.DecideRequest.kind:type_name -> ankka.protocol.v1.Kind
-	59, // 24: ankka.protocol.v1.DecideRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	62, // 25: ankka.protocol.v1.QueryRequest.payload:type_name -> ankka.protocol.v1.Payload
-	59, // 26: ankka.protocol.v1.QueryRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	56, // 27: ankka.protocol.v1.QueryRequest.values:type_name -> ankka.protocol.v1.QueryRequest.ValuesEntry
-	62, // 28: ankka.protocol.v1.QueryReply.rows:type_name -> ankka.protocol.v1.Payload
-	60, // 29: ankka.protocol.v1.QueryReply.error:type_name -> ankka.protocol.v1.Error
-	20, // 30: ankka.protocol.v1.RowFrame.row:type_name -> ankka.protocol.v1.WatchedRow
-	21, // 31: ankka.protocol.v1.RowFrame.removed:type_name -> ankka.protocol.v1.Removed
-	64, // 32: ankka.protocol.v1.RowFrame.caught_up:type_name -> ankka.protocol.v1.Empty
-	22, // 33: ankka.protocol.v1.RowFrame.ended:type_name -> ankka.protocol.v1.Ended
-	60, // 34: ankka.protocol.v1.RowFrame.failed:type_name -> ankka.protocol.v1.Error
-	62, // 35: ankka.protocol.v1.WatchedRow.payload:type_name -> ankka.protocol.v1.Payload
-	59, // 36: ankka.protocol.v1.WatchRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	24, // 37: ankka.protocol.v1.WatchRequest.named:type_name -> ankka.protocol.v1.Named
-	0,  // 38: ankka.protocol.v1.WatchRequest.overflow:type_name -> ankka.protocol.v1.Overflow
-	57, // 39: ankka.protocol.v1.Named.values:type_name -> ankka.protocol.v1.Named.ValuesEntry
-	61, // 40: ankka.protocol.v1.ScheduleRequest.kind:type_name -> ankka.protocol.v1.Kind
-	62, // 41: ankka.protocol.v1.ScheduleRequest.payload:type_name -> ankka.protocol.v1.Payload
-	62, // 42: ankka.protocol.v1.ScheduleRecurringRequest.payload:type_name -> ankka.protocol.v1.Payload
-	60, // 43: ankka.protocol.v1.ScheduleRecurringReply.error:type_name -> ankka.protocol.v1.Error
-	64, // 44: ankka.protocol.v1.GetSecretReply.absent:type_name -> ankka.protocol.v1.Empty
-	60, // 45: ankka.protocol.v1.GetSecretReply.error:type_name -> ankka.protocol.v1.Error
-	60, // 46: ankka.protocol.v1.PutSecretReply.error:type_name -> ankka.protocol.v1.Error
-	60, // 47: ankka.protocol.v1.DeleteSecretReply.error:type_name -> ankka.protocol.v1.Error
-	65, // 48: ankka.protocol.v1.ServiceRequest.headers:type_name -> ankka.protocol.v1.HttpRequest.Pair
-	59, // 49: ankka.protocol.v1.ServiceRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	66, // 50: ankka.protocol.v1.ServiceReply.response:type_name -> ankka.protocol.v1.HttpResponse
-	37, // 51: ankka.protocol.v1.ServiceReply.failure:type_name -> ankka.protocol.v1.ServiceFailure
-	60, // 52: ankka.protocol.v1.ServiceReply.error:type_name -> ankka.protocol.v1.Error
-	2,  // 53: ankka.protocol.v1.ServiceFailure.reason:type_name -> ankka.protocol.v1.ServiceFailure.Reason
-	59, // 54: ankka.protocol.v1.SubjectKeyRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	60, // 55: ankka.protocol.v1.SubjectKeyReply.error:type_name -> ankka.protocol.v1.Error
-	60, // 56: ankka.protocol.v1.SubjectNoticeAckReply.error:type_name -> ankka.protocol.v1.Error
-	59, // 57: ankka.protocol.v1.AskErasureRequest.metadata:type_name -> ankka.protocol.v1.Metadata
-	46, // 58: ankka.protocol.v1.AskErasureReply.ok:type_name -> ankka.protocol.v1.ErasureAsked
-	60, // 59: ankka.protocol.v1.AskErasureReply.error:type_name -> ankka.protocol.v1.Error
-	1,  // 60: ankka.protocol.v1.WorkflowLifecycle.status:type_name -> ankka.protocol.v1.WorkflowStatus
-	58, // 61: ankka.protocol.v1.WorkflowLifecycle.retries:type_name -> ankka.protocol.v1.WorkflowLifecycle.RetriesEntry
-	48, // 62: ankka.protocol.v1.LifecycleReply.lifecycle:type_name -> ankka.protocol.v1.WorkflowLifecycle
-	60, // 63: ankka.protocol.v1.LifecycleReply.error:type_name -> ankka.protocol.v1.Error
-	51, // 64: ankka.protocol.v1.ReplicationReply.status:type_name -> ankka.protocol.v1.ReplicationStatus
-	60, // 65: ankka.protocol.v1.ReplicationReply.error:type_name -> ankka.protocol.v1.Error
-	11, // 66: ankka.protocol.v1.Client.Invoke:input_type -> ankka.protocol.v1.InvokeRequest
-	11, // 67: ankka.protocol.v1.Client.InvokeStream:input_type -> ankka.protocol.v1.InvokeRequest
-	17, // 68: ankka.protocol.v1.Client.Query:input_type -> ankka.protocol.v1.QueryRequest
-	25, // 69: ankka.protocol.v1.Client.Schedule:input_type -> ankka.protocol.v1.ScheduleRequest
-	26, // 70: ankka.protocol.v1.Client.Cancel:input_type -> ankka.protocol.v1.CancelRequest
-	29, // 71: ankka.protocol.v1.Client.GetSecret:input_type -> ankka.protocol.v1.GetSecretRequest
-	31, // 72: ankka.protocol.v1.Client.PutSecret:input_type -> ankka.protocol.v1.PutSecretRequest
-	33, // 73: ankka.protocol.v1.Client.DeleteSecret:input_type -> ankka.protocol.v1.DeleteSecretRequest
-	35, // 74: ankka.protocol.v1.Client.Request:input_type -> ankka.protocol.v1.ServiceRequest
-	16, // 75: ankka.protocol.v1.Client.Decide:input_type -> ankka.protocol.v1.DecideRequest
-	27, // 76: ankka.protocol.v1.Client.ScheduleRecurring:input_type -> ankka.protocol.v1.ScheduleRecurringRequest
-	17, // 77: ankka.protocol.v1.Client.QueryStream:input_type -> ankka.protocol.v1.QueryRequest
-	23, // 78: ankka.protocol.v1.Client.Watch:input_type -> ankka.protocol.v1.WatchRequest
-	10, // 79: ankka.protocol.v1.Client.AwaitEnd:input_type -> ankka.protocol.v1.AwaitEndRequest
-	10, // 80: ankka.protocol.v1.Client.AwaitEndStream:input_type -> ankka.protocol.v1.AwaitEndRequest
-	3,  // 81: ankka.protocol.v1.Client.IssueClientKey:input_type -> ankka.protocol.v1.IssueClientKeyRequest
-	5,  // 82: ankka.protocol.v1.Client.ListClientKeys:input_type -> ankka.protocol.v1.ListClientKeysRequest
-	8,  // 83: ankka.protocol.v1.Client.RevokeClientKey:input_type -> ankka.protocol.v1.RevokeClientKeyRequest
-	38, // 84: ankka.protocol.v1.Client.GetSubjectKey:input_type -> ankka.protocol.v1.SubjectKeyRequest
-	40, // 85: ankka.protocol.v1.Client.SubjectNotices:input_type -> ankka.protocol.v1.SubjectNoticesRequest
-	42, // 86: ankka.protocol.v1.Client.AckSubjectNotice:input_type -> ankka.protocol.v1.SubjectNoticeAck
-	44, // 87: ankka.protocol.v1.Client.AskErasure:input_type -> ankka.protocol.v1.AskErasureRequest
-	47, // 88: ankka.protocol.v1.Client.Lifecycle:input_type -> ankka.protocol.v1.LifecycleRequest
-	50, // 89: ankka.protocol.v1.Client.Replication:input_type -> ankka.protocol.v1.ReplicationRequest
-	12, // 90: ankka.protocol.v1.Client.Invoke:output_type -> ankka.protocol.v1.InvokeReply
-	13, // 91: ankka.protocol.v1.Client.InvokeStream:output_type -> ankka.protocol.v1.StreamToken
-	18, // 92: ankka.protocol.v1.Client.Query:output_type -> ankka.protocol.v1.QueryReply
-	64, // 93: ankka.protocol.v1.Client.Schedule:output_type -> ankka.protocol.v1.Empty
-	64, // 94: ankka.protocol.v1.Client.Cancel:output_type -> ankka.protocol.v1.Empty
-	30, // 95: ankka.protocol.v1.Client.GetSecret:output_type -> ankka.protocol.v1.GetSecretReply
-	32, // 96: ankka.protocol.v1.Client.PutSecret:output_type -> ankka.protocol.v1.PutSecretReply
-	34, // 97: ankka.protocol.v1.Client.DeleteSecret:output_type -> ankka.protocol.v1.DeleteSecretReply
-	36, // 98: ankka.protocol.v1.Client.Request:output_type -> ankka.protocol.v1.ServiceReply
-	12, // 99: ankka.protocol.v1.Client.Decide:output_type -> ankka.protocol.v1.InvokeReply
-	28, // 100: ankka.protocol.v1.Client.ScheduleRecurring:output_type -> ankka.protocol.v1.ScheduleRecurringReply
-	19, // 101: ankka.protocol.v1.Client.QueryStream:output_type -> ankka.protocol.v1.RowFrame
-	19, // 102: ankka.protocol.v1.Client.Watch:output_type -> ankka.protocol.v1.RowFrame
-	12, // 103: ankka.protocol.v1.Client.AwaitEnd:output_type -> ankka.protocol.v1.InvokeReply
-	13, // 104: ankka.protocol.v1.Client.AwaitEndStream:output_type -> ankka.protocol.v1.StreamToken
-	4,  // 105: ankka.protocol.v1.Client.IssueClientKey:output_type -> ankka.protocol.v1.IssueClientKeyReply
-	6,  // 106: ankka.protocol.v1.Client.ListClientKeys:output_type -> ankka.protocol.v1.ListClientKeysReply
-	9,  // 107: ankka.protocol.v1.Client.RevokeClientKey:output_type -> ankka.protocol.v1.RevokeClientKeyReply
-	39, // 108: ankka.protocol.v1.Client.GetSubjectKey:output_type -> ankka.protocol.v1.SubjectKeyReply
-	41, // 109: ankka.protocol.v1.Client.SubjectNotices:output_type -> ankka.protocol.v1.SubjectNotice
-	43, // 110: ankka.protocol.v1.Client.AckSubjectNotice:output_type -> ankka.protocol.v1.SubjectNoticeAckReply
-	45, // 111: ankka.protocol.v1.Client.AskErasure:output_type -> ankka.protocol.v1.AskErasureReply
-	49, // 112: ankka.protocol.v1.Client.Lifecycle:output_type -> ankka.protocol.v1.LifecycleReply
-	52, // 113: ankka.protocol.v1.Client.Replication:output_type -> ankka.protocol.v1.ReplicationReply
-	90, // [90:114] is the sub-list for method output_type
-	66, // [66:90] is the sub-list for method input_type
-	66, // [66:66] is the sub-list for extension type_name
-	66, // [66:66] is the sub-list for extension extendee
-	0,  // [0:66] is the sub-list for field type_name
+	71,  // 0: ankka.protocol.v1.IssueClientKeyRequest.attributes:type_name -> ankka.protocol.v1.IssueClientKeyRequest.AttributesEntry
+	77,  // 1: ankka.protocol.v1.IssueClientKeyRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	72,  // 2: ankka.protocol.v1.IssueClientKeyReply.issued:type_name -> ankka.protocol.v1.IssueClientKeyReply.Issued
+	78,  // 3: ankka.protocol.v1.IssueClientKeyReply.error:type_name -> ankka.protocol.v1.Error
+	77,  // 4: ankka.protocol.v1.ListClientKeysRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	8,   // 5: ankka.protocol.v1.ListClientKeysReply.keys:type_name -> ankka.protocol.v1.ClientKeySummary
+	78,  // 6: ankka.protocol.v1.ListClientKeysReply.error:type_name -> ankka.protocol.v1.Error
+	73,  // 7: ankka.protocol.v1.ClientKeySummary.attributes:type_name -> ankka.protocol.v1.ClientKeySummary.AttributesEntry
+	77,  // 8: ankka.protocol.v1.RevokeClientKeyRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	78,  // 9: ankka.protocol.v1.RevokeClientKeyReply.error:type_name -> ankka.protocol.v1.Error
+	77,  // 10: ankka.protocol.v1.AwaitEndRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	79,  // 11: ankka.protocol.v1.InvokeRequest.kind:type_name -> ankka.protocol.v1.Kind
+	80,  // 12: ankka.protocol.v1.InvokeRequest.payload:type_name -> ankka.protocol.v1.Payload
+	77,  // 13: ankka.protocol.v1.InvokeRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	81,  // 14: ankka.protocol.v1.InvokeReply.reply:type_name -> ankka.protocol.v1.Outcome.Reply
+	78,  // 15: ankka.protocol.v1.InvokeReply.error:type_name -> ankka.protocol.v1.Error
+	15,  // 16: ankka.protocol.v1.InvokeReply.approval:type_name -> ankka.protocol.v1.ApprovalAwaited
+	82,  // 17: ankka.protocol.v1.StreamToken.completed:type_name -> ankka.protocol.v1.Empty
+	78,  // 18: ankka.protocol.v1.StreamToken.failed:type_name -> ankka.protocol.v1.Error
+	15,  // 19: ankka.protocol.v1.StreamToken.approval:type_name -> ankka.protocol.v1.ApprovalAwaited
+	82,  // 20: ankka.protocol.v1.StreamToken.heartbeat:type_name -> ankka.protocol.v1.Empty
+	80,  // 21: ankka.protocol.v1.StreamToken.ended:type_name -> ankka.protocol.v1.Payload
+	16,  // 22: ankka.protocol.v1.ApprovalAwaited.requests:type_name -> ankka.protocol.v1.ApprovalRequest
+	79,  // 23: ankka.protocol.v1.DecideRequest.kind:type_name -> ankka.protocol.v1.Kind
+	77,  // 24: ankka.protocol.v1.DecideRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	80,  // 25: ankka.protocol.v1.QueryRequest.payload:type_name -> ankka.protocol.v1.Payload
+	77,  // 26: ankka.protocol.v1.QueryRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	74,  // 27: ankka.protocol.v1.QueryRequest.values:type_name -> ankka.protocol.v1.QueryRequest.ValuesEntry
+	80,  // 28: ankka.protocol.v1.QueryReply.rows:type_name -> ankka.protocol.v1.Payload
+	78,  // 29: ankka.protocol.v1.QueryReply.error:type_name -> ankka.protocol.v1.Error
+	21,  // 30: ankka.protocol.v1.RowFrame.row:type_name -> ankka.protocol.v1.WatchedRow
+	22,  // 31: ankka.protocol.v1.RowFrame.removed:type_name -> ankka.protocol.v1.Removed
+	82,  // 32: ankka.protocol.v1.RowFrame.caught_up:type_name -> ankka.protocol.v1.Empty
+	23,  // 33: ankka.protocol.v1.RowFrame.ended:type_name -> ankka.protocol.v1.Ended
+	78,  // 34: ankka.protocol.v1.RowFrame.failed:type_name -> ankka.protocol.v1.Error
+	80,  // 35: ankka.protocol.v1.WatchedRow.payload:type_name -> ankka.protocol.v1.Payload
+	77,  // 36: ankka.protocol.v1.WatchRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	25,  // 37: ankka.protocol.v1.WatchRequest.named:type_name -> ankka.protocol.v1.Named
+	0,   // 38: ankka.protocol.v1.WatchRequest.overflow:type_name -> ankka.protocol.v1.Overflow
+	75,  // 39: ankka.protocol.v1.Named.values:type_name -> ankka.protocol.v1.Named.ValuesEntry
+	79,  // 40: ankka.protocol.v1.ScheduleRequest.kind:type_name -> ankka.protocol.v1.Kind
+	80,  // 41: ankka.protocol.v1.ScheduleRequest.payload:type_name -> ankka.protocol.v1.Payload
+	80,  // 42: ankka.protocol.v1.ScheduleRecurringRequest.payload:type_name -> ankka.protocol.v1.Payload
+	78,  // 43: ankka.protocol.v1.ScheduleRecurringReply.error:type_name -> ankka.protocol.v1.Error
+	82,  // 44: ankka.protocol.v1.GetSecretReply.absent:type_name -> ankka.protocol.v1.Empty
+	78,  // 45: ankka.protocol.v1.GetSecretReply.error:type_name -> ankka.protocol.v1.Error
+	78,  // 46: ankka.protocol.v1.PutSecretReply.error:type_name -> ankka.protocol.v1.Error
+	78,  // 47: ankka.protocol.v1.DeleteSecretReply.error:type_name -> ankka.protocol.v1.Error
+	83,  // 48: ankka.protocol.v1.ServiceRequest.headers:type_name -> ankka.protocol.v1.HttpRequest.Pair
+	77,  // 49: ankka.protocol.v1.ServiceRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	84,  // 50: ankka.protocol.v1.ServiceReply.response:type_name -> ankka.protocol.v1.HttpResponse
+	38,  // 51: ankka.protocol.v1.ServiceReply.failure:type_name -> ankka.protocol.v1.ServiceFailure
+	78,  // 52: ankka.protocol.v1.ServiceReply.error:type_name -> ankka.protocol.v1.Error
+	3,   // 53: ankka.protocol.v1.ServiceFailure.reason:type_name -> ankka.protocol.v1.ServiceFailure.Reason
+	77,  // 54: ankka.protocol.v1.SubjectKeyRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	78,  // 55: ankka.protocol.v1.SubjectKeyReply.error:type_name -> ankka.protocol.v1.Error
+	78,  // 56: ankka.protocol.v1.SubjectNoticeAckReply.error:type_name -> ankka.protocol.v1.Error
+	77,  // 57: ankka.protocol.v1.AskErasureRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	47,  // 58: ankka.protocol.v1.AskErasureReply.ok:type_name -> ankka.protocol.v1.ErasureAsked
+	78,  // 59: ankka.protocol.v1.AskErasureReply.error:type_name -> ankka.protocol.v1.Error
+	1,   // 60: ankka.protocol.v1.WorkflowLifecycle.status:type_name -> ankka.protocol.v1.WorkflowStatus
+	76,  // 61: ankka.protocol.v1.WorkflowLifecycle.retries:type_name -> ankka.protocol.v1.WorkflowLifecycle.RetriesEntry
+	49,  // 62: ankka.protocol.v1.LifecycleReply.lifecycle:type_name -> ankka.protocol.v1.WorkflowLifecycle
+	78,  // 63: ankka.protocol.v1.LifecycleReply.error:type_name -> ankka.protocol.v1.Error
+	52,  // 64: ankka.protocol.v1.ReplicationReply.status:type_name -> ankka.protocol.v1.ReplicationStatus
+	78,  // 65: ankka.protocol.v1.ReplicationReply.error:type_name -> ankka.protocol.v1.Error
+	77,  // 66: ankka.protocol.v1.AskLeaveRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	56,  // 67: ankka.protocol.v1.AskLeaveReply.asked:type_name -> ankka.protocol.v1.LeaveAsked
+	78,  // 68: ankka.protocol.v1.AskLeaveReply.error:type_name -> ankka.protocol.v1.Error
+	77,  // 69: ankka.protocol.v1.LeaveOutcomeRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	59,  // 70: ankka.protocol.v1.LeaveOutcomeReply.standing:type_name -> ankka.protocol.v1.LeaveStanding
+	78,  // 71: ankka.protocol.v1.LeaveOutcomeReply.error:type_name -> ankka.protocol.v1.Error
+	2,   // 72: ankka.protocol.v1.LeaveStanding.state:type_name -> ankka.protocol.v1.LeaveState
+	60,  // 73: ankka.protocol.v1.LeaveStanding.person:type_name -> ankka.protocol.v1.LeavePerson
+	77,  // 74: ankka.protocol.v1.LeaveTokenRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	63,  // 75: ankka.protocol.v1.LeaveTokenReply.token:type_name -> ankka.protocol.v1.TokenUnderLeave
+	78,  // 76: ankka.protocol.v1.LeaveTokenReply.error:type_name -> ankka.protocol.v1.Error
+	77,  // 77: ankka.protocol.v1.EndLeaveRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	78,  // 78: ankka.protocol.v1.EndLeaveReply.error:type_name -> ankka.protocol.v1.Error
+	77,  // 79: ankka.protocol.v1.LeaveReadsRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	68,  // 80: ankka.protocol.v1.LeaveReadsReply.readings:type_name -> ankka.protocol.v1.LeaveReading
+	78,  // 81: ankka.protocol.v1.LeaveReadsReply.error:type_name -> ankka.protocol.v1.Error
+	77,  // 82: ankka.protocol.v1.ControlPlaneReadRequest.metadata:type_name -> ankka.protocol.v1.Metadata
+	84,  // 83: ankka.protocol.v1.ControlPlaneReadReply.response:type_name -> ankka.protocol.v1.HttpResponse
+	78,  // 84: ankka.protocol.v1.ControlPlaneReadReply.error:type_name -> ankka.protocol.v1.Error
+	12,  // 85: ankka.protocol.v1.Client.Invoke:input_type -> ankka.protocol.v1.InvokeRequest
+	12,  // 86: ankka.protocol.v1.Client.InvokeStream:input_type -> ankka.protocol.v1.InvokeRequest
+	18,  // 87: ankka.protocol.v1.Client.Query:input_type -> ankka.protocol.v1.QueryRequest
+	26,  // 88: ankka.protocol.v1.Client.Schedule:input_type -> ankka.protocol.v1.ScheduleRequest
+	27,  // 89: ankka.protocol.v1.Client.Cancel:input_type -> ankka.protocol.v1.CancelRequest
+	30,  // 90: ankka.protocol.v1.Client.GetSecret:input_type -> ankka.protocol.v1.GetSecretRequest
+	32,  // 91: ankka.protocol.v1.Client.PutSecret:input_type -> ankka.protocol.v1.PutSecretRequest
+	34,  // 92: ankka.protocol.v1.Client.DeleteSecret:input_type -> ankka.protocol.v1.DeleteSecretRequest
+	36,  // 93: ankka.protocol.v1.Client.Request:input_type -> ankka.protocol.v1.ServiceRequest
+	17,  // 94: ankka.protocol.v1.Client.Decide:input_type -> ankka.protocol.v1.DecideRequest
+	28,  // 95: ankka.protocol.v1.Client.ScheduleRecurring:input_type -> ankka.protocol.v1.ScheduleRecurringRequest
+	18,  // 96: ankka.protocol.v1.Client.QueryStream:input_type -> ankka.protocol.v1.QueryRequest
+	24,  // 97: ankka.protocol.v1.Client.Watch:input_type -> ankka.protocol.v1.WatchRequest
+	11,  // 98: ankka.protocol.v1.Client.AwaitEnd:input_type -> ankka.protocol.v1.AwaitEndRequest
+	11,  // 99: ankka.protocol.v1.Client.AwaitEndStream:input_type -> ankka.protocol.v1.AwaitEndRequest
+	4,   // 100: ankka.protocol.v1.Client.IssueClientKey:input_type -> ankka.protocol.v1.IssueClientKeyRequest
+	6,   // 101: ankka.protocol.v1.Client.ListClientKeys:input_type -> ankka.protocol.v1.ListClientKeysRequest
+	9,   // 102: ankka.protocol.v1.Client.RevokeClientKey:input_type -> ankka.protocol.v1.RevokeClientKeyRequest
+	39,  // 103: ankka.protocol.v1.Client.GetSubjectKey:input_type -> ankka.protocol.v1.SubjectKeyRequest
+	41,  // 104: ankka.protocol.v1.Client.SubjectNotices:input_type -> ankka.protocol.v1.SubjectNoticesRequest
+	43,  // 105: ankka.protocol.v1.Client.AckSubjectNotice:input_type -> ankka.protocol.v1.SubjectNoticeAck
+	45,  // 106: ankka.protocol.v1.Client.AskErasure:input_type -> ankka.protocol.v1.AskErasureRequest
+	48,  // 107: ankka.protocol.v1.Client.Lifecycle:input_type -> ankka.protocol.v1.LifecycleRequest
+	51,  // 108: ankka.protocol.v1.Client.Replication:input_type -> ankka.protocol.v1.ReplicationRequest
+	54,  // 109: ankka.protocol.v1.Client.AskLeave:input_type -> ankka.protocol.v1.AskLeaveRequest
+	57,  // 110: ankka.protocol.v1.Client.LeaveOutcome:input_type -> ankka.protocol.v1.LeaveOutcomeRequest
+	61,  // 111: ankka.protocol.v1.Client.LeaveToken:input_type -> ankka.protocol.v1.LeaveTokenRequest
+	64,  // 112: ankka.protocol.v1.Client.EndLeave:input_type -> ankka.protocol.v1.EndLeaveRequest
+	66,  // 113: ankka.protocol.v1.Client.LeaveReads:input_type -> ankka.protocol.v1.LeaveReadsRequest
+	69,  // 114: ankka.protocol.v1.Client.ControlPlaneRead:input_type -> ankka.protocol.v1.ControlPlaneReadRequest
+	13,  // 115: ankka.protocol.v1.Client.Invoke:output_type -> ankka.protocol.v1.InvokeReply
+	14,  // 116: ankka.protocol.v1.Client.InvokeStream:output_type -> ankka.protocol.v1.StreamToken
+	19,  // 117: ankka.protocol.v1.Client.Query:output_type -> ankka.protocol.v1.QueryReply
+	82,  // 118: ankka.protocol.v1.Client.Schedule:output_type -> ankka.protocol.v1.Empty
+	82,  // 119: ankka.protocol.v1.Client.Cancel:output_type -> ankka.protocol.v1.Empty
+	31,  // 120: ankka.protocol.v1.Client.GetSecret:output_type -> ankka.protocol.v1.GetSecretReply
+	33,  // 121: ankka.protocol.v1.Client.PutSecret:output_type -> ankka.protocol.v1.PutSecretReply
+	35,  // 122: ankka.protocol.v1.Client.DeleteSecret:output_type -> ankka.protocol.v1.DeleteSecretReply
+	37,  // 123: ankka.protocol.v1.Client.Request:output_type -> ankka.protocol.v1.ServiceReply
+	13,  // 124: ankka.protocol.v1.Client.Decide:output_type -> ankka.protocol.v1.InvokeReply
+	29,  // 125: ankka.protocol.v1.Client.ScheduleRecurring:output_type -> ankka.protocol.v1.ScheduleRecurringReply
+	20,  // 126: ankka.protocol.v1.Client.QueryStream:output_type -> ankka.protocol.v1.RowFrame
+	20,  // 127: ankka.protocol.v1.Client.Watch:output_type -> ankka.protocol.v1.RowFrame
+	13,  // 128: ankka.protocol.v1.Client.AwaitEnd:output_type -> ankka.protocol.v1.InvokeReply
+	14,  // 129: ankka.protocol.v1.Client.AwaitEndStream:output_type -> ankka.protocol.v1.StreamToken
+	5,   // 130: ankka.protocol.v1.Client.IssueClientKey:output_type -> ankka.protocol.v1.IssueClientKeyReply
+	7,   // 131: ankka.protocol.v1.Client.ListClientKeys:output_type -> ankka.protocol.v1.ListClientKeysReply
+	10,  // 132: ankka.protocol.v1.Client.RevokeClientKey:output_type -> ankka.protocol.v1.RevokeClientKeyReply
+	40,  // 133: ankka.protocol.v1.Client.GetSubjectKey:output_type -> ankka.protocol.v1.SubjectKeyReply
+	42,  // 134: ankka.protocol.v1.Client.SubjectNotices:output_type -> ankka.protocol.v1.SubjectNotice
+	44,  // 135: ankka.protocol.v1.Client.AckSubjectNotice:output_type -> ankka.protocol.v1.SubjectNoticeAckReply
+	46,  // 136: ankka.protocol.v1.Client.AskErasure:output_type -> ankka.protocol.v1.AskErasureReply
+	50,  // 137: ankka.protocol.v1.Client.Lifecycle:output_type -> ankka.protocol.v1.LifecycleReply
+	53,  // 138: ankka.protocol.v1.Client.Replication:output_type -> ankka.protocol.v1.ReplicationReply
+	55,  // 139: ankka.protocol.v1.Client.AskLeave:output_type -> ankka.protocol.v1.AskLeaveReply
+	58,  // 140: ankka.protocol.v1.Client.LeaveOutcome:output_type -> ankka.protocol.v1.LeaveOutcomeReply
+	62,  // 141: ankka.protocol.v1.Client.LeaveToken:output_type -> ankka.protocol.v1.LeaveTokenReply
+	65,  // 142: ankka.protocol.v1.Client.EndLeave:output_type -> ankka.protocol.v1.EndLeaveReply
+	67,  // 143: ankka.protocol.v1.Client.LeaveReads:output_type -> ankka.protocol.v1.LeaveReadsReply
+	70,  // 144: ankka.protocol.v1.Client.ControlPlaneRead:output_type -> ankka.protocol.v1.ControlPlaneReadReply
+	115, // [115:145] is the sub-list for method output_type
+	85,  // [85:115] is the sub-list for method input_type
+	85,  // [85:85] is the sub-list for extension type_name
+	85,  // [85:85] is the sub-list for extension extendee
+	0,   // [0:85] is the sub-list for field type_name
 }
 
 func init() { file_ankka_protocol_v1_client_proto_init() }
@@ -4519,13 +5773,33 @@ func file_ankka_protocol_v1_client_proto_init() {
 		(*ReplicationReply_Status)(nil),
 		(*ReplicationReply_Error)(nil),
 	}
+	file_ankka_protocol_v1_client_proto_msgTypes[50].OneofWrappers = []any{}
+	file_ankka_protocol_v1_client_proto_msgTypes[51].OneofWrappers = []any{
+		(*AskLeaveReply_Asked)(nil),
+		(*AskLeaveReply_Error)(nil),
+	}
+	file_ankka_protocol_v1_client_proto_msgTypes[52].OneofWrappers = []any{}
+	file_ankka_protocol_v1_client_proto_msgTypes[54].OneofWrappers = []any{
+		(*LeaveOutcomeReply_Standing)(nil),
+		(*LeaveOutcomeReply_Error)(nil),
+	}
+	file_ankka_protocol_v1_client_proto_msgTypes[55].OneofWrappers = []any{}
+	file_ankka_protocol_v1_client_proto_msgTypes[56].OneofWrappers = []any{}
+	file_ankka_protocol_v1_client_proto_msgTypes[58].OneofWrappers = []any{
+		(*LeaveTokenReply_Token)(nil),
+		(*LeaveTokenReply_Error)(nil),
+	}
+	file_ankka_protocol_v1_client_proto_msgTypes[66].OneofWrappers = []any{
+		(*ControlPlaneReadReply_Response)(nil),
+		(*ControlPlaneReadReply_Error)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ankka_protocol_v1_client_proto_rawDesc), len(file_ankka_protocol_v1_client_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   56,
+			NumEnums:      4,
+			NumMessages:   73,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -22,6 +22,9 @@ type Endpoint struct {
 	routes  []*Route
 	issuers []string
 	options []Part
+	// onlyReads and refusesActing are what every route is, unless it states its own.
+	onlyReads     bool
+	refusesActing bool
 	// ident and reserved are the SDK's own endpoint's: an id of its own, and leave to sit under /_ankka.
 	ident    string
 	reserved bool
@@ -39,6 +42,19 @@ func Issuers(issuers ...IssuerRef) EndpointOption {
 			e.issuers = append(e.issuers, i.name)
 		}
 	}}
+}
+
+// EndpointOnlyReads marks every route of the endpoint as one that only reads, whatever its method,
+// so a service acting for a person under a read-only leave may call it (1.25). A route's own
+// OnlyReads replaces it.
+func EndpointOnlyReads() EndpointOption {
+	return EndpointOption{apply: func(e *Endpoint) { e.onlyReads = true }}
+}
+
+// EndpointRefusesActing has every route of the endpoint admit no service acting for a person (1.25).
+// A route's own RefusesActing replaces it.
+func EndpointRefusesActing() EndpointOption {
+	return EndpointOption{apply: func(e *Endpoint) { e.refusesActing = true }}
 }
 
 // RouteOrOption is a route of an endpoint, or one of its options.
@@ -86,9 +102,12 @@ type Route struct {
 	hasBody  bool
 	kind     routeKind
 	acl      *ACL
-	problems []string
-	describe string
-	run      func(ctx context.Context, req *Request) (*pb.HttpResponse, error)
+	// onlyReads and refusesActing are nil for the endpoint's.
+	onlyReads     *bool
+	refusesActing *bool
+	problems      []string
+	describe      string
+	run           func(ctx context.Context, req *Request) (*pb.HttpResponse, error)
 	// encodeBody encodes a value as the route's body, for the endpoint test kit.
 	encodeBody func(v any) ([]byte, string, error)
 	stream     func(ctx context.Context, req *Request, send func(*pb.StreamFrame) error) error
@@ -104,6 +123,34 @@ func (r *Route) ACL(acl *ACL) *Route {
 		r.problems = append(r.problems, "the route's own ACL is nil")
 	}
 	return r
+}
+
+// actingSince is the protocol minor whose runtime reads the two marks; an older one would read
+// either as absent.
+const actingSince = 25
+
+// OnlyReads marks the route as one that only reads, whatever its method, so a service acting for a
+// person under a read-only leave may call it (1.25); such a leave opens a GET route without it.
+// OnlyReads(false) says the route is not, in an endpoint marked EndpointOnlyReads.
+func (r *Route) OnlyReads(on ...bool) *Route {
+	r.onlyReads = r.mark("OnlyReads", on)
+	return r
+}
+
+// RefusesActing has the route admit the person and no service acting for them (1.25); the sidecar
+// refuses the service before the handler runs. RefusesActing(false) admits them, in an endpoint
+// marked EndpointRefusesActing.
+func (r *Route) RefusesActing(on ...bool) *Route {
+	r.refusesActing = r.mark("RefusesActing", on)
+	return r
+}
+
+func (r *Route) mark(name string, on []bool) *bool {
+	if len(on) > 1 {
+		r.problems = append(r.problems, name+" takes one value at most")
+	}
+	value := len(on) == 0 || on[0]
+	return &value
 }
 
 // routeManifest names a route's body and reply codecs: they cross as HTTP and carry no manifest, so
@@ -282,7 +329,13 @@ func (e *Endpoint) declare(d *declarations) {
 	if len(e.routes) == 0 {
 		d.problem(where, "an endpoint has at least one route")
 	}
-	out := &pb.Endpoint{Id: e.id(), Prefix: e.prefix}
+	out := &pb.Endpoint{Id: e.id(), Prefix: e.prefix, OnlyReads: e.onlyReads, RefusesActing: e.refusesActing}
+	if e.onlyReads {
+		d.require(actingSince, "endpoint %s is marked as only reading", e.prefix)
+	}
+	if e.refusesActing {
+		d.require(actingSince, "endpoint %s refuses services acting for a person", e.prefix)
+	}
 	if e.acl != nil {
 		out.Acl, out.AllowCallers = e.acl.endpointACL()
 		if e.acl.grants() {
@@ -301,7 +354,14 @@ func (e *Endpoint) declare(d *declarations) {
 		for _, p := range r.problems {
 			d.problem(at, "%s", p)
 		}
-		route := &pb.Route{Id: r.routeID(), Method: r.method, Template: r.template, HasBody: r.hasBody, Streaming: r.kind == routeStream, Socket: r.kind == routeSocket}
+		route := &pb.Route{Id: r.routeID(), Method: r.method, Template: r.template, HasBody: r.hasBody, Streaming: r.kind == routeStream, Socket: r.kind == routeSocket,
+			OnlyReads: r.onlyReads, RefusesActing: r.refusesActing}
+		if r.onlyReads != nil {
+			d.require(actingSince, "route %s %s says whether it only reads", e.prefix, r.describe)
+		}
+		if r.refusesActing != nil {
+			d.require(actingSince, "route %s %s says whether it refuses services acting for a person", e.prefix, r.describe)
+		}
 		if r.acl != nil {
 			for _, p := range r.acl.httpProblems(e.issuers) {
 				d.problem(at, "%s", p)
@@ -347,10 +407,20 @@ func requestOf(r *Route, in *pb.HttpRequest) *Request {
 	for _, p := range in.GetHeaders() {
 		req.Headers.Add(p.GetName(), p.GetValue())
 	}
-	if p := in.GetPrincipal(); p != nil {
-		req.Principal = &Principal{Subject: p.GetSubject(), Name: p.GetName(), Email: p.GetEmail(), EmailVerified: p.GetEmailVerified(), Roles: p.GetRoles(), Claims: p.GetClaims(), Issuer: p.GetIssuer()}
-	}
+	req.Principal = principalFromPb(in.GetPrincipal())
 	return req
+}
+
+// principalFromPb is the principal a route's or an MCP tool's handler sees, or nil.
+func principalFromPb(p *pb.Principal) *Principal {
+	if p == nil {
+		return nil
+	}
+	out := &Principal{Subject: p.GetSubject(), Name: p.GetName(), Email: p.GetEmail(), EmailVerified: p.GetEmailVerified(), Roles: p.GetRoles(), Claims: p.GetClaims(), Issuer: p.GetIssuer()}
+	if a := p.GetActing(); a != nil {
+		out.Acting = &Acting{Project: a.GetProject(), Service: a.GetService(), Leave: a.GetLeave(), Reference: a.GetReference(), Allows: a.GetAllows()}
+	}
+	return out
 }
 
 func callerOf(c *pb.Caller) Caller {

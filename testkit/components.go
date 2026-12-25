@@ -60,6 +60,35 @@ func AnswerReplication(component, id string, status ankka.ReplicationStatus) Opt
 	}
 }
 
+// LeaveAnswer is what a unit kit answers about one leave, in place of a person and the control plane.
+type LeaveAnswer struct {
+	// Refused, when set, is what every call about the leave fails with: an *ankka.LeaveRefusedError
+	// or an *ankka.LeavesUnavailableError.
+	Refused error
+	// Code is the code AskLeave answers; "code-<reference>" when empty.
+	Code string
+	// Standing is what became of the request; the zero value is open. A leave given with no id is
+	// "leave-<reference>".
+	Standing ankka.LeaveStanding
+	// Reads are the counts LeaveReads answers.
+	Reads []ankka.LeaveReading
+	// ControlPlane answers ReadControlPlane, given its path.
+	ControlPlane func(path string) (*ankka.ServiceResponse, error)
+}
+
+// AnswerLeave has the kit answer ankka.AskLeave for the terms' reference, and every call about the
+// leave after it, with answer. A leave given is one its token, "token-under-<leave>", is answered
+// under until the handler ends it; ankka.CallServiceUnder then reaches the AnswerService answers. A
+// leave no AnswerLeave names is refused, naming it.
+func AnswerLeave(reference string, answer LeaveAnswer) Option {
+	return func(o *options) {
+		if o.leaves == nil {
+			o.leaves = map[string]LeaveAnswer{}
+		}
+		o.leaves[reference] = answer
+	}
+}
+
 // hosted is a service of one component and the ones it calls, and the client its handlers use.
 type hosted struct {
 	view   *kit.Service

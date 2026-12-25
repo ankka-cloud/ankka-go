@@ -113,6 +113,8 @@ func startSidecar(ctx context.Context, image string, nw *testcontainers.DockerNe
 	all["ANKKA_SIDECAR_BIND"] = "0.0.0.0"
 	all["ANKKA_HTTP_PORT"] = strconv.Itoa(httpPort)
 	all["ANKKA_SECRET_KEY"] = secretKey()
+	// The desk a leave is asked of; the kit answers it for a person (Leaves).
+	all["ANKKA_LEAVES_DESK"] = "local"
 	all["ANKKA_OBSERVABILITY_ADDRESS"] = "0.0.0.0:" + strconv.Itoa(localEndpointPort)
 	for k, v := range env {
 		all[k] = v

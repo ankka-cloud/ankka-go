@@ -80,6 +80,18 @@ service Client {
   // UNIMPLEMENTED.
   rpc Lifecycle   (LifecycleRequest)   returns (LifecycleReply);
   rpc Replication (ReplicationRequest) returns (ReplicationReply);
+
+  // A service acts for a person (protocol 1.25, feature 073): it asks for a person's leave, learns
+  // what became of the request, takes a token under a leave given, ends it, reads how often it read,
+  // and reads the control plane under it. The runtime makes each call as this service, by its own
+  // certificate. A refusal is an Error in the reply, in the control plane's words, never a gRPC
+  // status; a runtime older than 1.25 answers UNIMPLEMENTED.
+  rpc AskLeave         (AskLeaveRequest)         returns (AskLeaveReply);
+  rpc LeaveOutcome     (LeaveOutcomeRequest)     returns (LeaveOutcomeReply);
+  rpc LeaveToken       (LeaveTokenRequest)       returns (LeaveTokenReply);
+  rpc EndLeave         (EndLeaveRequest)         returns (EndLeaveReply);
+  rpc LeaveReads       (LeaveReadsRequest)       returns (LeaveReadsReply);
+  rpc ControlPlaneRead (ControlPlaneReadRequest) returns (ControlPlaneReadReply);
 }
 
 // 1.20: a client key for `subject`. Exactly one expiry is set.
@@ -442,5 +454,114 @@ message ReplicationReply {
   oneof result {
     ReplicationStatus status = 1;
     Error             error  = 2;
+  }
+}
+
+// 1.25: the terms of a leave asked for. The service asking is the one whose certificate this is.
+message AskLeaveRequest {
+  string allows = 1;                          // "read", the only value there is
+  repeated string organizations = 2;          // empty: every organization the person is a member of
+  string reference = 3;                       // the service's own word for what it is for
+  optional int64 lasts_seconds = 4;           // absent: as long as the installation allows
+  Metadata metadata = 5;                      // what the handler asking was given
+}
+
+message AskLeaveReply {
+  oneof reply {
+    LeaveAsked asked = 1;
+    Error error = 2;
+  }
+}
+
+message LeaveAsked {
+  string code = 1;                            // what the person answers; shown to them, never kept
+  optional string address = 2;                // where they answer in a browser, when there is a page
+  int64 open_until_millis = 3;
+}
+
+message LeaveOutcomeRequest {
+  string code = 1;
+  Metadata metadata = 2;
+}
+
+message LeaveOutcomeReply {
+  oneof reply {
+    LeaveStanding standing = 1;
+    Error error = 2;
+  }
+}
+
+enum LeaveState {
+  LEAVE_STATE_UNSPECIFIED = 0;                // never sent
+  LEAVE_OPEN     = 1;
+  LEAVE_GIVEN    = 2;
+  LEAVE_DECLINED = 3;
+  LEAVE_LAPSED   = 4;
+}
+
+// `leave`, `person` and `bound_millis` are set when the state is LEAVE_GIVEN.
+message LeaveStanding {
+  LeaveState state = 1;
+  optional string leave = 2;
+  optional LeavePerson person = 3;
+  optional int64 bound_millis = 4;
+}
+
+message LeavePerson {
+  string subject = 1;
+  optional string display = 2;
+}
+
+message LeaveTokenRequest {
+  string leave = 1;
+  Metadata metadata = 2;
+}
+
+message LeaveTokenReply {
+  oneof reply {
+    TokenUnderLeave token = 1;
+    Error error = 2;                          // its message says how an ended leave ended
+  }
+}
+
+message TokenUnderLeave {
+  string token = 1;
+  int64 expires_at_millis = 2;
+}
+
+message EndLeaveRequest {
+  string leave = 1;
+  Metadata metadata = 2;
+}
+
+message EndLeaveReply { Error error = 1; }    // unset: ended, or already
+
+message LeaveReadsRequest {
+  string leave = 1;
+  Metadata metadata = 2;
+}
+
+message LeaveReadsReply {
+  repeated LeaveReading readings = 1;
+  Error error = 2;                            // unset: success
+}
+
+message LeaveReading {
+  string reading = 1;                         // "GET /projects/shop"
+  int64 answered = 2;
+  int64 refused = 3;
+}
+
+// A GET of the control plane under a leave: `path` starts with "/", the query part of it.
+message ControlPlaneReadRequest {
+  string leave = 1;
+  string path = 2;
+  Metadata metadata = 3;
+}
+
+message ControlPlaneReadReply {
+  oneof reply {
+    HttpResponse response = 1;                // the control plane answered, whatever its status
+    Error error = 2;
   }
 }

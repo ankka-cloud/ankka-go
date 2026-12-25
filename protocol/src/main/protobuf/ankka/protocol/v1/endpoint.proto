@@ -58,6 +58,18 @@ message Principal {
   map<string, string> claims = 6;
   // The service's own name for the issuer that verified the token, from ANKKA_AUTH_ISSUERS. Since 1.4.
   optional string issuer = 7;
+  // The service that sent the request for this person, under a leave of theirs. Absent: the person's
+  // own token, a machine or a client key. Since 1.25.
+  optional Acting acting = 8;
+}
+
+// 1.25: a service acting for a person.
+message Acting {
+  string project = 1;
+  string service = 2;
+  string leave = 3;                            // the leave's id
+  string reference = 4;                        // the service's own word for what the leave is for
+  string allows = 5;                           // "read"
 }
 
 message HttpReply { oneof message { HttpResponse response = 1; Failure failure = 2; } }

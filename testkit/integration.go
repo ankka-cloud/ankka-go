@@ -67,6 +67,8 @@ type Kit struct {
 	client    *ankka.Client
 	// local is the sidecar's local console endpoint, "http://host:port", where Keyring posts.
 	local string
+	// askedSeen are the codes Leaves().Next has answered with.
+	askedSeen map[string]bool
 }
 
 // Start serves service on all interfaces of this machine, starts Postgres from the schema the
@@ -76,6 +78,9 @@ func Start(ctx context.Context, service *ankka.Service, opts ...StartOption) (*K
 	o := startOptions{postgresImage: PostgresImage, env: map[string]string{}, ready: 2 * time.Minute, run: runID()}
 	for _, f := range opts {
 		f(&o)
+	}
+	if o.env[localCallerToken] == "" {
+		o.env[localCallerToken] = callerToken()
 	}
 	if o.image == "" {
 		o.image = SidecarImage()

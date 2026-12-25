@@ -886,6 +886,15 @@ func orNull(s string) *string {
 	return &s
 }
 
+// refusedLeave is err, a refused leave as a 409 in the control plane's words.
+func refusedLeave(err error) error {
+	var refused *ankka.LeaveRefusedError
+	if errors.As(err, &refused) {
+		return &ankka.HttpProblem{Status: http.StatusConflict, Message: refused.Message}
+	}
+	return err
+}
+
 // Private admits only a verified token from the suite's issuer, and says what the principal
 // carried, so every language is held to the same answer.
 var Private = ankka.NewEndpoint("/private", ankka.Authenticate(ankka.Issuer("test")),
@@ -904,6 +913,76 @@ var Private = ankka.NewEndpoint("/private", ankka.Authenticate(ankka.Issuer("tes
 		}
 		return jsonText(out)
 	}),
+	// A service acting for the person, under a leave of theirs (1.25): who it is, beside the
+	// principal, and nothing when the person sent their own token.
+	ankka.Get("/acting", func(_ context.Context, req *ankka.Request) (string, error) {
+		type acting struct {
+			Project   string `json:"project"`
+			Service   string `json:"service"`
+			Leave     string `json:"leave"`
+			Reference string `json:"reference"`
+			Allows    string `json:"allows"`
+		}
+		return jsonText(struct {
+			Subject string  `json:"subject"`
+			Acting  *acting `json:"acting"`
+		}{req.Principal.Subject, (*acting)(req.Principal.Acting)})
+	}),
+	// Answered to the person and to nobody acting for them.
+	ankka.Get("/mine", func(context.Context, *ankka.Request) (string, error) { return "mine", nil }).RefusesActing(),
+	// A read-only leave opens a GET, and a route of another method only when its author says so.
+	ankka.Post("/orders", func(context.Context, *ankka.Request, ankka.Unit) (string, error) { return "placed", nil }),
+	ankka.Post("/orders/search", func(context.Context, *ankka.Request, ankka.Unit) (string, error) { return "found", nil }).OnlyReads(),
+	// Marked by its author, though it records that the order was viewed.
+	ankka.Post("/orders/{id}/viewed", func(ctx context.Context, req *ankka.Request, _ ankka.Unit) (string, error) {
+		return ankka.Invoke[string](ctx, "conformance", req.Param("id"), "record", "viewed")
+	}).OnlyReads(),
+
+	// Acting for a person: the service asks for their leave, learns what became of the request, and
+	// calls another service under it. A refusal is a 409 in the control plane's words.
+	ankka.Post("/leaves", func(ctx context.Context, _ *ankka.Request, reference string) (string, error) {
+		asked, err := ankka.AskLeave(ctx, ankka.LeaveTerms{Reference: reference})
+		if err != nil {
+			return "", refusedLeave(err)
+		}
+		return jsonText(map[string]string{"code": asked.Code})
+	}),
+	ankka.Get("/leaves/requests/{code}", func(ctx context.Context, req *ankka.Request) (string, error) {
+		standing, err := ankka.LeaveOutcome(ctx, req.Param("code"))
+		if err != nil {
+			return "", refusedLeave(err)
+		}
+		out := struct {
+			State       string  `json:"state"`
+			Leave       *string `json:"leave"`
+			Person      *string `json:"person"`
+			BoundMillis *int64  `json:"boundMillis"`
+		}{State: string(standing.State)}
+		if standing.State == ankka.LeaveGiven {
+			bound := standing.Bound.UnixMilli()
+			out.Leave, out.Person, out.BoundMillis = &standing.Leave, &standing.Person.Subject, &bound
+		}
+		return jsonText(out)
+	}),
+	ankka.Post("/leaves/{leave}/token", func(ctx context.Context, req *ankka.Request, _ ankka.Unit) (string, error) {
+		token, err := ankka.LeaveToken(ctx, req.Param("leave"))
+		if err != nil {
+			return "", refusedLeave(err)
+		}
+		return jsonText(map[string]string{"token": token.Value})
+	}),
+	ankka.Post("/leaves/{leave}/call", func(ctx context.Context, req *ankka.Request, _ ankka.Unit) (string, error) {
+		answer, err := ankka.CallServiceUnder(ctx, req.Param("leave"), req.Query.Get("service"),
+			ankka.ServiceRequest{Method: http.MethodGet, Path: req.Query.Get("path")})
+		if err != nil {
+			return "", refusedLeave(err)
+		}
+		return string(answer.Body), nil
+	}),
+	ankka.Post("/leaves/{leave}/end", func(ctx context.Context, req *ankka.Request, _ ankka.Unit) (string, error) {
+		return "ended", refusedLeave(ankka.EndLeave(ctx, req.Param("leave")))
+	}),
+
 	// The principal and the caller, sent once when the socket opens.
 	ankka.SocketRoute("/socket", func(_ context.Context, s *ankka.Socket) error {
 		p := s.Request().Principal

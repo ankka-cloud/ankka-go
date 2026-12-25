@@ -73,7 +73,26 @@ type Principal struct {
 	Claims map[string]string
 	// Issuer is the service's own name for the issuer that verified the token.
 	Issuer string
+	// Acting is the service that sent the request for this person, under a leave of theirs (1.25);
+	// nil when the person sent it themselves, and for a machine or a client key.
+	Acting *Acting
 }
+
+// Acting is a service acting for a person under a leave the person gave it.
+type Acting struct {
+	// Project and Service name the service.
+	Project string
+	Service string
+	// Leave is the leave's id.
+	Leave string
+	// Reference is the service's own word for what the leave is for.
+	Reference string
+	// Allows is what the leave allows: "read", the only thing there is.
+	Allows string
+}
+
+// ReadOnly reports whether the leave lets the service read for the person and change nothing.
+func (a *Acting) ReadOnly() bool { return a != nil && a.Allows == LeaveAllowsRead }
 
 // Claim is the claim name as text, or "".
 func (p *Principal) Claim(name string) string {

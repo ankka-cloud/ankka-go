@@ -426,6 +426,9 @@ type EventSourcedIn_Event struct {
 	Installation  string `protobuf:"bytes,3,opt,name=installation,proto3" json:"installation,omitempty"`
 	Attribution   string `protobuf:"bytes,4,opt,name=attribution,proto3" json:"attribution,omitempty"`                          // 1.22: who acted, as recorded; empty when none
 	ForwardedFrom string `protobuf:"bytes,5,opt,name=forwarded_from,json=forwardedFrom,proto3" json:"forwarded_from,omitempty"` // 1.22: where it was forwarded from, as recorded
+	// 1.25: the service that acted for who acted, as `service:<project>/<name> <leave> <reference>`;
+	// absent when none did.
+	Acting        *string `protobuf:"bytes,6,opt,name=acting,proto3,oneof" json:"acting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -495,6 +498,13 @@ func (x *EventSourcedIn_Event) GetForwardedFrom() string {
 	return ""
 }
 
+func (x *EventSourcedIn_Event) GetActing() string {
+	if x != nil && x.Acting != nil {
+		return *x.Acting
+	}
+	return ""
+}
+
 type EventSourcedIn_Command struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	Id                int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`    // per stream, from 1, monotonic
@@ -512,7 +522,10 @@ type EventSourcedIn_Command struct {
 	ForwardedFrom string `protobuf:"bytes,9,opt,name=forwarded_from,json=forwardedFrom,proto3" json:"forwarded_from,omitempty"`
 	// 1.23: the entity's home as this copy reads it, whose keyring keeps the keys of the state's
 	// personal fields (SubjectKeyRequest.home); empty for an entity not replicated.
-	Home          string `protobuf:"bytes,10,opt,name=home,proto3" json:"home,omitempty"`
+	Home string `protobuf:"bytes,10,opt,name=home,proto3" json:"home,omitempty"`
+	// 1.25: the service that made the original call for the principal `attribution` names, in the
+	// form an event records it; absent when none did.
+	Acting        *string `protobuf:"bytes,11,opt,name=acting,proto3,oneof" json:"acting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -613,6 +626,13 @@ func (x *EventSourcedIn_Command) GetForwardedFrom() string {
 func (x *EventSourcedIn_Command) GetHome() string {
 	if x != nil {
 		return x.Home
+	}
+	return ""
+}
+
+func (x *EventSourcedIn_Command) GetActing() string {
+	if x != nil && x.Acting != nil {
+		return *x.Acting
 	}
 	return ""
 }
@@ -759,7 +779,7 @@ var File_ankka_protocol_v1_event_sourced_proto protoreflect.FileDescriptor
 
 const file_ankka_protocol_v1_event_sourced_proto_rawDesc = "" +
 	"\n" +
-	"%ankka/protocol/v1/event_sourced.proto\x12\x11ankka.protocol.v1\x1a\x1fankka/protocol/v1/payload.proto\"\xcb\b\n" +
+	"%ankka/protocol/v1/event_sourced.proto\x12\x11ankka.protocol.v1\x1a\x1fankka/protocol/v1/payload.proto\"\x9b\t\n" +
 	"\x0eEventSourcedIn\x12<\n" +
 	"\x04init\x18\x01 \x01(\v2&.ankka.protocol.v1.EventSourcedIn.InitH\x00R\x04init\x12?\n" +
 	"\x05event\x18\x02 \x01(\v2'.ankka.protocol.v1.EventSourcedIn.EventH\x00R\x05event\x12E\n" +
@@ -773,13 +793,15 @@ const file_ankka_protocol_v1_event_sourced_proto_rawDesc = "" +
 	"\t_snapshot\x1a\\\n" +
 	"\bSnapshot\x12\x1a\n" +
 	"\bsequence\x18\x01 \x01(\x03R\bsequence\x124\n" +
-	"\apayload\x18\x02 \x01(\v2\x1a.ankka.protocol.v1.PayloadR\apayload\x1a\xc6\x01\n" +
+	"\apayload\x18\x02 \x01(\v2\x1a.ankka.protocol.v1.PayloadR\apayload\x1a\xee\x01\n" +
 	"\x05Event\x12\x1a\n" +
 	"\bsequence\x18\x01 \x01(\x03R\bsequence\x124\n" +
 	"\apayload\x18\x02 \x01(\v2\x1a.ankka.protocol.v1.PayloadR\apayload\x12\"\n" +
 	"\finstallation\x18\x03 \x01(\tR\finstallation\x12 \n" +
 	"\vattribution\x18\x04 \x01(\tR\vattribution\x12%\n" +
-	"\x0eforwarded_from\x18\x05 \x01(\tR\rforwardedFrom\x1a\xe5\x02\n" +
+	"\x0eforwarded_from\x18\x05 \x01(\tR\rforwardedFrom\x12\x1b\n" +
+	"\x06acting\x18\x06 \x01(\tH\x00R\x06acting\x88\x01\x01B\t\n" +
+	"\a_acting\x1a\x8d\x03\n" +
 	"\aCommand\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x124\n" +
@@ -791,7 +813,9 @@ const file_ankka_protocol_v1_event_sourced_proto_rawDesc = "" +
 	"\vattribution\x18\b \x01(\tR\vattribution\x12%\n" +
 	"\x0eforwarded_from\x18\t \x01(\tR\rforwardedFrom\x12\x12\n" +
 	"\x04home\x18\n" +
-	" \x01(\tR\x04homeB\t\n" +
+	" \x01(\tR\x04home\x12\x1b\n" +
+	"\x06acting\x18\v \x01(\tH\x00R\x06acting\x88\x01\x01B\t\n" +
+	"\a_actingB\t\n" +
 	"\amessage\"\x9f\x04\n" +
 	"\x0fEventSourcedOut\x12@\n" +
 	"\x05reply\x18\x01 \x01(\v2(.ankka.protocol.v1.EventSourcedOut.ReplyH\x00R\x05reply\x126\n" +
@@ -896,6 +920,8 @@ func file_ankka_protocol_v1_event_sourced_proto_init() {
 		(*ReplicationChange_Set)(nil),
 	}
 	file_ankka_protocol_v1_event_sourced_proto_msgTypes[3].OneofWrappers = []any{}
+	file_ankka_protocol_v1_event_sourced_proto_msgTypes[5].OneofWrappers = []any{}
+	file_ankka_protocol_v1_event_sourced_proto_msgTypes[6].OneofWrappers = []any{}
 	file_ankka_protocol_v1_event_sourced_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

@@ -41,8 +41,8 @@ func Endpoint(e *ankka.Endpoint, components ...ankka.Declaration) *EndpointKit {
 
 // EndpointWith is a kit for the endpoint e given the options the other kits take: the components
 // its routes call (Calling), and what a read of a workflow's standing (AnswerLifecycle), of a
-// copy's status (AnswerReplication) or a call to another service (AnswerService) answers. It
-// panics as Endpoint does.
+// copy's status (AnswerReplication), a call to another service (AnswerService) or a call about a
+// leave (AnswerLeave) answers. It panics as Endpoint does.
 func EndpointWith(e *ankka.Endpoint, opts ...Option) *EndpointKit {
 	o := settings(opts)
 	v := view(ankka.NewService(append([]ankka.Declaration{e}, o.calling...)...))
@@ -55,7 +55,7 @@ func EndpointWith(e *ankka.Endpoint, opts ...Option) *EndpointKit {
 func serveStandIn(v *kit.Service, o options) (*ankka.Client, func()) {
 	lis := bufconn.Listen(1 << 20)
 	g := grpc.NewServer()
-	pb.RegisterClientServer(g, &standIn{view: v, entities: entityHosts(v), keyValues: keyValueHosts(v), services: o.services, lifecycles: o.lifecycles, replications: o.replications})
+	pb.RegisterClientServer(g, &standIn{view: v, entities: entityHosts(v), keyValues: keyValueHosts(v), services: o.services, lifecycles: o.lifecycles, replications: o.replications, leaves: scriptedLeaves(o.leaves)})
 	go func() { _ = g.Serve(lis) }()
 	conn, err := grpc.NewClient("passthrough:///testkit",
 		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return lis.DialContext(ctx) }),
@@ -82,7 +82,9 @@ type Request struct {
 	Path   string
 	Body   any
 	Header http.Header
-	// Principal, when set, is the caller an authenticated route sees.
+	// Principal, when set, is the caller an authenticated route sees; its Acting is the service
+	// acting for them. The marks (OnlyReads, RefusesActing) are the sidecar's to hold, so a unit kit
+	// runs the handler whatever they say.
 	Principal *ankka.Principal
 }
 
@@ -187,6 +189,9 @@ func principalOf(p *ankka.Principal) *pb.Principal {
 	if p.Issuer != "" {
 		out.Issuer = &p.Issuer
 	}
+	if a := p.Acting; a != nil {
+		out.Acting = &pb.Acting{Project: a.Project, Service: a.Service, Leave: a.Leave, Reference: a.Reference, Allows: a.Allows}
+	}
 	return out
 }
 
@@ -247,6 +252,8 @@ type standIn struct {
 	// The reads a test answers for itself (AnswerLifecycle, AnswerReplication).
 	lifecycles   map[string]ankka.WorkflowLifecycle
 	replications map[string]ankka.ReplicationStatus
+	// leaves are the ones AnswerLeave named; mu guards what a handler has ended.
+	leaves []*scriptedLeave
 }
 
 var protoStatuses = map[ankka.WorkflowStatus]pb.WorkflowStatus{
@@ -316,13 +323,17 @@ func (s *standIn) Request(_ context.Context, req *pb.ServiceRequest) (*pb.Servic
 	case res == nil:
 		return serviceFailure(pb.ServiceFailure_UNANSWERED, "the answer for "+name+" was nil"), nil
 	}
+	return &pb.ServiceReply{Result: &pb.ServiceReply_Response{Response: responseOf(res)}}, nil
+}
+
+func responseOf(res *ankka.ServiceResponse) *pb.HttpResponse {
 	out := &pb.HttpResponse{Status: int32(res.Status), ContentType: res.ContentType, Body: res.Body}
 	for _, k := range slices.Sorted(maps.Keys(res.Headers)) {
 		for _, v := range res.Headers[k] {
 			out.Headers = append(out.Headers, &pb.HttpRequest_Pair{Name: k, Value: v})
 		}
 	}
-	return &pb.ServiceReply{Result: &pb.ServiceReply_Response{Response: out}}, nil
+	return out
 }
 
 func serviceFailure(reason pb.ServiceFailure_Reason, detail string) *pb.ServiceReply {

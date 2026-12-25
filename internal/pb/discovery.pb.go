@@ -2063,7 +2063,10 @@ type Endpoint struct {
 	Acl    Endpoint_Acl           `protobuf:"varint,3,opt,name=acl,proto3,enum=ankka.protocol.v1.Endpoint_Acl" json:"acl,omitempty"`
 	Routes []*Route               `protobuf:"bytes,4,rep,name=routes,proto3" json:"routes,omitempty"`
 	// Read only when `acl` is CALLERS: the callers admitted, any one of which suffices (protocol 1.1).
-	AllowCallers  []*CallerMatcher `protobuf:"bytes,5,rep,name=allow_callers,json=allowCallers,proto3" json:"allow_callers,omitempty"`
+	AllowCallers []*CallerMatcher `protobuf:"bytes,5,rep,name=allow_callers,json=allowCallers,proto3" json:"allow_callers,omitempty"`
+	// 1.25: what every route of the endpoint is, unless the route states its own.
+	OnlyReads     bool `protobuf:"varint,6,opt,name=only_reads,json=onlyReads,proto3" json:"only_reads,omitempty"`
+	RefusesActing bool `protobuf:"varint,7,opt,name=refuses_acting,json=refusesActing,proto3" json:"refuses_acting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2131,6 +2134,20 @@ func (x *Endpoint) GetAllowCallers() []*CallerMatcher {
 		return x.AllowCallers
 	}
 	return nil
+}
+
+func (x *Endpoint) GetOnlyReads() bool {
+	if x != nil {
+		return x.OnlyReads
+	}
+	return false
+}
+
+func (x *Endpoint) GetRefusesActing() bool {
+	if x != nil {
+		return x.RefusesActing
+	}
+	return false
 }
 
 // One kind of caller a CALLERS acl admits. A named service with no project means this service's own.
@@ -2332,7 +2349,12 @@ type Route struct {
 	AllowCallers []*CallerMatcher `protobuf:"bytes,7,rep,name=allow_callers,json=allowCallers,proto3" json:"allow_callers,omitempty"`
 	// Answered by opening a socket, via Http.HandleSocket (protocol 1.9). Always GET, never with a
 	// body, never streaming; refused under an earlier minor.
-	Socket        bool `protobuf:"varint,8,opt,name=socket,proto3" json:"socket,omitempty"`
+	Socket bool `protobuf:"varint,8,opt,name=socket,proto3" json:"socket,omitempty"`
+	// 1.25: the route only reads, whatever its method, so a read-only leave opens it. Absent: the
+	// endpoint's.
+	OnlyReads *bool `protobuf:"varint,9,opt,name=only_reads,json=onlyReads,proto3,oneof" json:"only_reads,omitempty"`
+	// 1.25: the route admits no service acting for a person. Absent: the endpoint's.
+	RefusesActing *bool `protobuf:"varint,10,opt,name=refuses_acting,json=refusesActing,proto3,oneof" json:"refuses_acting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2419,6 +2441,20 @@ func (x *Route) GetAllowCallers() []*CallerMatcher {
 func (x *Route) GetSocket() bool {
 	if x != nil {
 		return x.Socket
+	}
+	return false
+}
+
+func (x *Route) GetOnlyReads() bool {
+	if x != nil && x.OnlyReads != nil {
+		return *x.OnlyReads
+	}
+	return false
+}
+
+func (x *Route) GetRefusesActing() bool {
+	if x != nil && x.RefusesActing != nil {
+		return *x.RefusesActing
 	}
 	return false
 }
@@ -3227,13 +3263,16 @@ const file_ankka_protocol_v1_discovery_proto_rawDesc = "" +
 	"\x1e_dependency_stuck_after_millisB\x0f\n" +
 	"\r_instructionsB\v\n" +
 	"\t_settingsB\b\n" +
-	"\x06_model\"\xa2\x02\n" +
+	"\x06_model\"\xe8\x02\n" +
 	"\bEndpoint\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x121\n" +
 	"\x03acl\x18\x03 \x01(\x0e2\x1f.ankka.protocol.v1.Endpoint.AclR\x03acl\x120\n" +
 	"\x06routes\x18\x04 \x03(\v2\x18.ankka.protocol.v1.RouteR\x06routes\x12E\n" +
-	"\rallow_callers\x18\x05 \x03(\v2 .ankka.protocol.v1.CallerMatcherR\fallowCallers\"B\n" +
+	"\rallow_callers\x18\x05 \x03(\v2 .ankka.protocol.v1.CallerMatcherR\fallowCallers\x12\x1d\n" +
+	"\n" +
+	"only_reads\x18\x06 \x01(\bR\tonlyReads\x12%\n" +
+	"\x0erefuses_acting\x18\a \x01(\bR\rrefusesActing\"B\n" +
 	"\x03Acl\x12\r\n" +
 	"\tALLOW_ALL\x10\x00\x12\f\n" +
 	"\bDENY_ALL\x10\x01\x12\x11\n" +
@@ -3250,7 +3289,7 @@ const file_ankka_protocol_v1_discovery_proto_rawDesc = "" +
 	"\aproject\x18\x01 \x01(\tH\x00R\aproject\x88\x01\x01\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04nameB\n" +
 	"\n" +
-	"\b_project\"\xa3\x02\n" +
+	"\b_project\"\x95\x03\n" +
 	"\x05Route\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06method\x18\x02 \x01(\tR\x06method\x12\x1a\n" +
@@ -3259,8 +3298,14 @@ const file_ankka_protocol_v1_discovery_proto_rawDesc = "" +
 	"\tstreaming\x18\x05 \x01(\bR\tstreaming\x126\n" +
 	"\x03acl\x18\x06 \x01(\x0e2\x1f.ankka.protocol.v1.Endpoint.AclH\x00R\x03acl\x88\x01\x01\x12E\n" +
 	"\rallow_callers\x18\a \x03(\v2 .ankka.protocol.v1.CallerMatcherR\fallowCallers\x12\x16\n" +
-	"\x06socket\x18\b \x01(\bR\x06socketB\x06\n" +
-	"\x04_acl\"#\n" +
+	"\x06socket\x18\b \x01(\bR\x06socket\x12\"\n" +
+	"\n" +
+	"only_reads\x18\t \x01(\bH\x01R\tonlyReads\x88\x01\x01\x12*\n" +
+	"\x0erefuses_acting\x18\n" +
+	" \x01(\bH\x02R\rrefusesActing\x88\x01\x01B\x06\n" +
+	"\x04_aclB\r\n" +
+	"\v_only_readsB\x11\n" +
+	"\x0f_refuses_acting\"#\n" +
 	"\aProblem\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\tR\amessage*\x8f\x01\n" +
 	"\x04Kind\x12\x18\n" +

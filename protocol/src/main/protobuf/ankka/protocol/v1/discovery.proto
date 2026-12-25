@@ -252,6 +252,9 @@ message Endpoint {
   repeated Route routes = 4;
   // Read only when `acl` is CALLERS: the callers admitted, any one of which suffices (protocol 1.1).
   repeated CallerMatcher allow_callers = 5;
+  // 1.25: what every route of the endpoint is, unless the route states its own.
+  bool only_reads = 6;
+  bool refuses_acting = 7;
   enum Acl { ALLOW_ALL = 0; DENY_ALL = 1; AUTHENTICATED = 2; CALLERS = 3; }
 }
 
@@ -284,6 +287,11 @@ message Route {
   // Answered by opening a socket, via Http.HandleSocket (protocol 1.9). Always GET, never with a
   // body, never streaming; refused under an earlier minor.
   bool   socket = 8;
+  // 1.25: the route only reads, whatever its method, so a read-only leave opens it. Absent: the
+  // endpoint's.
+  optional bool only_reads = 9;
+  // 1.25: the route admits no service acting for a person. Absent: the endpoint's.
+  optional bool refuses_acting = 10;
 }
 
 message Problem { string message = 1; }

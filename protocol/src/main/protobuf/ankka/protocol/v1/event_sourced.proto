@@ -28,6 +28,9 @@ message EventSourcedIn {
     string installation = 3;
     string attribution = 4;                     // 1.22: who acted, as recorded; empty when none
     string forwarded_from = 5;                  // 1.22: where it was forwarded from, as recorded
+    // 1.25: the service that acted for who acted, as `service:<project>/<name> <leave> <reference>`;
+    // absent when none did.
+    optional string acting = 6;
   }
   message Command  {
     int64 id = 1;                               // per stream, from 1, monotonic
@@ -46,6 +49,9 @@ message EventSourcedIn {
     // 1.23: the entity's home as this copy reads it, whose keyring keeps the keys of the state's
     // personal fields (SubjectKeyRequest.home); empty for an entity not replicated.
     string home = 10;
+    // 1.25: the service that made the original call for the principal `attribution` names, in the
+    // form an event records it; absent when none did.
+    optional string acting = 11;
   }
 }
 
